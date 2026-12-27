@@ -213,6 +213,7 @@
           <span class="pill solid">仅供科研 · 非临床诊断</span>
             <span class="pill teal">局部弛豫突变体 · 已完成熔断校验</span>
             <span class="pill">OBC2 局部最小化 · 非显式溶剂 MD</span>
+            <span class="pill">PDB 2OCJ 交叉校验 ✓</span>
         </div>
       </div>
     </header>
@@ -431,6 +432,31 @@
 
     <section class="card" style="margin-top:18px;">
       <div class="section-head">
+        <div><h2>实验 PDB 结构交叉校验</h2><p class="section-kicker">独立调用 RCSB PDB 与 PDBe SIFTS；仅交叉核对，不替代 AlphaFold 主结构、pLDDT 或评分</p></div>
+        <span class="tag teal">PDB 2OCJ · X-ray · 2.05 Å</span>
+      </div>
+      <div class="layout three-col">
+        <div><h3>实验结构与链</h3><dl class="kv">
+          <dt>PDB 条目标题</dt><dd>Human p53 core domain in the absence of DNA</dd>
+          <dt>实验方法 / 分辨率</dt><dd>X-ray · 2.05 Å</dd>
+          <dt>修订日期</dt><dd>2023-08-30</dd>
+        </dl></div>
+        <div><h3>独立映射与熔断</h3><dl class="kv">
+          <dt>候选链与结构编号</dt><dd>Chain A:175</dd>
+          <dt>WT 校验</dt><dd>UniProt 175 → 结构 R ✓</dd>
+          <dt>序列比对</dt><dd>一致度 100.0% · 覆盖度 49.4%</dd>
+        </dl></div>
+        <div><h3>SIFTS 与边界</h3><dl class="kv">
+          <dt>SIFTS UniProt 区间</dt><dd>94–312 · chain identity 100.0%</dd>
+          <dt>SIFTS 覆盖度</dt><dd>55.7%</dd>
+          <dt>解释边界</dt><dd>只证明公开实验结构中的 WT 残基映射一致，不证明突变效应或功能后果。</dd>
+        </dl></div>
+      </div>
+      <p class="tiny" style="margin:10px 0 0;">可选实验结构交叉校验：主结构、pLDDT/PAE 与评分仍来自 AlphaFold DB；PDB 不参与 pLDDT 门控。 · SIFTS 给出 UniProt 94–312 区间；具体结构残基号由双序列比对 + WT 熔断确认，未把区间当作逐残基编号。</p>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <div class="section-head">
         <div><h2>方法、数据血缘与可复现参数</h2><p class="section-kicker">每条结论都尽量可以回溯源数据、坐标与阈值</p></div>
         <span class="tag teal">tool v0.2.0</span>
       </div>
@@ -445,7 +471,7 @@
             <dt>WT 熔断</dt><dd>R = R ✓</dd>
             <dt>序列比对</dt><dd>一致度 100.0% · 覆盖度 100.0%</dd>
             <dt>映射方法</dt><dd class="mono" style="font-size:11px;">global_pairwise_alignment_to_structure_coordinates</dd>
-<dt>UniProt 注释更新</dt><dd>2026-11-04</dd>          </dl>
+<dt>实验 PDB</dt><dd>PDB 2OCJ · Chain A:175 · WT R ✓ · 仅交叉校验</dd><dt>UniProt 注释更新</dt><dd>2026-11-04</dd>          </dl>
         </div>
         <div>
           <h3>突变体与几何</h3>
@@ -470,10 +496,10 @@
             <dt>ClinVar 最近评估</dt><dd>2024/09/06 00:00</dd>
             <dt>文献线索</dt><dd>PMID 42264930, 42258614, 37185778, 37030635, 36988593, 35802134, 35101336, 34796414, 34709361, 34439241</dd>
             <dt>原始数据库链接</dt><dd><a href="https://www.uniprot.org/uniprotkb/P04637/entry" target="_blank" rel="noopener">UniProt</a> · <a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/12374/" target="_blank" rel="noopener">ClinVar</a> · <a href="https://alphafold.ebi.ac.uk/entry/P04637" target="_blank" rel="noopener">AlphaFold DB</a></dd>
-            <dt>数据库检索时间</dt><dd>2026-12-26T18:29:24+00:00</dd>
-            <dt>报告生成时间</dt><dd>2026-12-26 18:29 UTC</dd>
+            <dt>数据库检索时间</dt><dd>2026-12-27T04:30:43+00:00</dd>
+            <dt>报告生成时间</dt><dd>2026-12-27 04:31 UTC</dd>
             <dt>工具版本</dt><dd>vus-analyzer 0.2.0</dd>
-<dt>本次运行耗时</dt><dd>24.5 s</dd>              <dt>AlphaFold 模型</dt><dd>AF-P04637-F1 · AlphaFold Monomer v2.0 pipeline</dd>
+<dt>本次运行耗时</dt><dd>33.6 s</dd>              <dt>AlphaFold 模型</dt><dd>AF-P04637-F1 · AlphaFold Monomer v2.0 pipeline</dd>
           </dl>
         </div>
       </div>
@@ -503,7 +529,7 @@
 
     <footer class="footnote">
       <span><span class="footer-mark">VUS Structural Evidence Workbench</span> · 仅供基础科研与实验设计参考 · 不用于临床诊断、治疗或生育决策</span>
-      <span>TP53 p.Arg175His · P04637 · 2026-12-26 18:29 UTC · v0.2.0</span>
+      <span>TP53 p.Arg175His · P04637 · 2026-12-27 04:31 UTC · v0.2.0</span>
     </footer>
   </main>
 

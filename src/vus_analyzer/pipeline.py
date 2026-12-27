@@ -16,17 +16,19 @@ from typing import Any, Callable, Optional
 
 from vus_analyzer import __version__
 from vus_analyzer.config import ThresholdConfig, load_thresholds
-from vus_analyzer.errors import OptionalDependencyError, VusAnalyzerError
+from vus_analyzer.errors import MappingError, OptionalDependencyError, VusAnalyzerError
 from vus_analyzer.features.mutagenesis import MutantModel, SidechainMutator
 from vus_analyzer.features.static_geom import StaticFeatureExtractor
 from vus_analyzer.mapping.alphafold import AlphaFoldFetcher, AlphaFoldModel
 from vus_analyzer.mapping.aligner import StructureMapper
+from vus_analyzer.mapping.pdb import PDBModel, PdbFetcher
 from vus_analyzer.reporting.generator import ReportGenerator
 from vus_analyzer.retrieval.aggregator import VariantRetriever
 from vus_analyzer.retrieval.client import CachedAPIClient
 from vus_analyzer.schemas import (
     DynamicFeatureReport,
     MutationQuery,
+    PdbCrossCheck,
     ScoreResult,
     StaticFeatureReport,
     VariantMetadata,
@@ -54,6 +56,7 @@ class PipelineOptions:
     gray_zone: tuple[float, float] = (0.35, 0.65)
     generate_html: bool = True
     generate_report: bool = True
+    pdb_id: str | None = None
     # Optional extensibility hooks.  The default pipeline uses no external ddG predictor.
     ddg_predictor: Optional[Callable[[Any, MutationQuery], float | None]] = None
     md_runner: Optional[
@@ -73,6 +76,7 @@ class PipelineResult:
     md_triggered: bool = False
     md_decision_reason: str = ""
     md_error: str | None = None
+    pdb_crosscheck: PdbCrossCheck | None = None
     report_path: Path | None = None
     summary_json_path: Path | None = None
     provenance: dict[str, Any] = field(default_factory=dict)
@@ -107,6 +111,7 @@ class VUSPipeline:
         self.client = CachedAPIClient(cache_dir=self.cache_dir)
         self.retriever = VariantRetriever(self.client)
         self.af_fetcher = AlphaFoldFetcher(self.client, struct_dir=self.structures_dir / "alphafold")
+        self.pdb_fetcher = PdbFetcher(self.client, self.structures_dir / "pdb")
         self.mapper = StructureMapper()
         self.extractor = StaticFeatureExtractor(self.cfg.geometry)
         self.mutator = SidechainMutator(self.cfg.relaxation)
@@ -165,6 +170,73 @@ class VUSPipeline:
         if features.hbond_delta <= -2 and features.clash_count == 0:
             return True, "AUTO：未加载校准权重，但静态氢键净损失≥2且无位阻，存在机制疑点，建议 MD 复核"
         return False, "AUTO：未加载校准权重或分数在灰区外，且无其他 MD 触发条件"
+
+    def _crosscheck_pdb(self, metadata: VariantMetadata, model: PDBModel) -> PdbCrossCheck:
+        """Map the same canonical residue in an experimental PDB chain, with WT validation."""
+        pos = metadata.query.pos
+        candidates = [
+            mapping for mapping in model.mappings
+            if int(mapping.get("unp_start") or 0) <= pos <= int(mapping.get("unp_end") or 0)
+        ]
+        if not candidates:
+            raise MappingError(
+                f"PDB {model.pdb_id} 的 SIFTS 映射区间未覆盖 UniProt {pos}"
+            )
+        candidates.sort(key=lambda m: str(m.get("chain_id")))
+        failures: list[str] = []
+        for mapping in candidates:
+            chain_id = str(mapping["chain_id"])
+            try:
+                mapped_pdb = self.mapper.map_residue(
+                    metadata,
+                    model.cif_path,
+                    chain_id=chain_id,
+                    source="PDB",
+                    structure_version=(
+                        f"{model.pdb_id} · rev{model.revision_date or '?'}"
+                        + (f" · {model.resolution_angstrom:.2f} Å" if model.resolution_angstrom else "")
+                    ),
+                    source_url=f"https://www.rcsb.org/structure/{model.pdb_id}",
+                )
+            except MappingError as exc:
+                failures.append(f"链 {chain_id}: {exc}")
+                continue
+            notes = [
+                "可选实验结构交叉校验：主结构、pLDDT/PAE 与评分仍来自 AlphaFold DB；PDB 不参与 pLDDT 门控。",
+                f"SIFTS 给出 UniProt {mapping.get('unp_start')}–{mapping.get('unp_end')} 区间；"
+                "具体结构残基号由双序列比对 + WT 熔断确认，未把区间当作逐残基编号。",
+            ]
+            if model.resolution_angstrom is not None and model.resolution_angstrom > 2.5:
+                notes.append(f"实验结构分辨率 {model.resolution_angstrom:.2f} Å 高于 2.5 Å，解释需谨慎。")
+            if mapped_pdb.alignment_identity < 0.95:
+                notes.append(f"PDB 链比对一致度 {mapped_pdb.alignment_identity:.1%} 低于 95%。")
+            sifts_identity = mapping.get("identity")
+            sifts_coverage = mapping.get("coverage")
+            return PdbCrossCheck(
+                pdb_id=model.pdb_id,
+                title=model.title,
+                method=model.method,
+                resolution_angstrom=model.resolution_angstrom,
+                revision_date=model.revision_date,
+                source_url=f"https://www.rcsb.org/structure/{model.pdb_id}",
+                structure_path=model.cif_path,
+                chain_id=chain_id,
+                mapped_res_seq=mapped_pdb.mapped_res_seq,
+                mapped_insertion_code=mapped_pdb.mapped_insertion_code,
+                source_uniprot_pos=pos,
+                wt_aa_in_structure=mapped_pdb.wt_aa_in_structure,
+                alignment_identity=mapped_pdb.alignment_identity,
+                alignment_coverage=mapped_pdb.alignment_coverage,
+                sifts_uniprot_start=int(mapping.get("unp_start")) if mapping.get("unp_start") is not None else None,
+                sifts_uniprot_end=int(mapping.get("unp_end")) if mapping.get("unp_end") is not None else None,
+                sifts_chain_identity=float(sifts_identity) if sifts_identity is not None else None,
+                sifts_coverage=float(sifts_coverage) if sifts_coverage is not None else None,
+                sifts_url=model.sifts_url,
+                notes=notes,
+            )
+        raise MappingError(
+            f"PDB {model.pdb_id} 的 SIFTS 候选链均未通过序列比对/WT 熔断：" + "；".join(failures)
+        )
 
     def _run_tier2(
         self,
@@ -232,6 +304,19 @@ class VUSPipeline:
             structure_version=f"{af_model.entry_id} · v{af_model.version}",
             source_url=af_model.source_url,
         )
+        pdb_crosscheck: PdbCrossCheck | None = None
+        if self.opt.pdb_id:
+            notify(f"[2/6] 调用 RCSB PDB / PDBe SIFTS 做实验结构交叉校验（{self.opt.pdb_id.upper()}）")
+            try:
+                pdb_model = self.pdb_fetcher.fetch(self.opt.pdb_id, metadata.uniprot_id)
+                pdb_crosscheck = self._crosscheck_pdb(metadata, pdb_model)
+            except VusAnalyzerError as exc:
+                warnings.append(f"可选 PDB 交叉校验未完成（不影响 AlphaFold 主流程）：{exc}")
+                features_pdb_warning = f"可选 PDB 交叉校验未完成：{exc}"
+            else:
+                features_pdb_warning = None
+        else:
+            features_pdb_warning = None
 
         # 3. Real mutant construction + static features
         relax = self.opt.md_mode in {MDMode.RELAX, MDMode.AUTO, MDMode.FULL}
@@ -264,6 +349,8 @@ class VUSPipeline:
             relax_stats=mut_model.relax_stats,
         )
         features.warnings = list(dict.fromkeys(warnings + features.warnings))
+        if features_pdb_warning:
+            features.warnings.append(features_pdb_warning)
         self._add_functional_site_tags(metadata, features)
 
         # 4. Calibrated, gated research score (optional if no weights have been trained)
@@ -329,11 +416,13 @@ class VUSPipeline:
                 "prod_ns": self.opt.prod_ns,
                 "gray_zone": list(self.opt.gray_zone),
                 "weights_yaml": str(self.opt.weights_yaml) if self.opt.weights_yaml else None,
+                "pdb_id": self.opt.pdb_id,
                 "calibrated_scorer_loaded": self.scorer is not None,
                 "thresholds_path": str(self.opt.thresholds_path) if self.opt.thresholds_path else None,
                 "thresholds": self.cfg.model_dump(),
             },
             "af_model": af_model.to_dict(),
+            "pdb_crosscheck": pdb_crosscheck.model_dump(mode="json") if pdb_crosscheck else None,
             "mutagenesis": {
                 "method": mut_model.method,
                 "geometry_quality": mut_model.geometry_quality,
@@ -359,6 +448,7 @@ class VUSPipeline:
                 output_path=self.reports_dir / f"{tag}_report.html",
                 score_result=score_result,
                 dynamic_features=dynamic_features,
+                pdb_crosscheck=pdb_crosscheck,
                 provenance=provenance,
             )
         duration = round(time.perf_counter() - started, 3)
@@ -373,6 +463,7 @@ class VUSPipeline:
             "mapped": mapped.model_dump(mode="json"),
             "static_features": features.model_dump(mode="json"),
             "calibrated_score": score_result.model_dump(mode="json") if score_result else None,
+            "pdb_crosscheck": pdb_crosscheck.model_dump(mode="json") if pdb_crosscheck else None,
             "md_decision": {
                 "mode": self.opt.md_mode.value,
                 "recommended": md_recommended,
@@ -404,9 +495,9 @@ class VUSPipeline:
             md_triggered=md_executed,
             md_decision_reason=md_reason,
             md_error=md_error,
+            pdb_crosscheck=pdb_crosscheck,
             report_path=report_path,
             summary_json_path=summary_json_path,
             provenance=provenance,
             variant_tag=tag,
         )
-

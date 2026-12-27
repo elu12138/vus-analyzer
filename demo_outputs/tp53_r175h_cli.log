@@ -5,6 +5,8 @@
 │ UniProt / 映射        │ P04637 · AlphaFoldDB vAF-P04637-F1 · v6 · Chain     │
 │                       │ A:175                                               │
 │ WT 熔断校验           │ R175 = R ✓ · 一致度 100.0%                          │
+│ PDB 交叉校验          │ PDB 2OCJ · X-ray · 2.05 Å · Chain A:175 · WT R ✓ ·  │
+│                       │ 一致度 100.0%                                       │
 │ ClinVar 注释          │ Pathogenic ★★★☆ · reviewed by expert panel          │
 │ pLDDT / 门控          │ 96.6（5Å均值 96.1）· 通过                           │
 │ RSA                   │ 0.03 · buried                                       │

@@ -73,6 +73,11 @@ def analyze_variant(
         help="已校准的权重 YAML；不存在则跳过概率评分而不伪造",
     ),
     thresholds: Optional[Path] = typer.Option(None, "--thresholds", help="阈值 YAML（默认 configs/thresholds.yaml）"),
+    pdb_id: Optional[str] = typer.Option(
+        None,
+        "--pdb-id",
+        help="可选：调用 RCSB PDB + PDBe SIFTS 做实验结构交叉校验，例如 2OCJ",
+    ),
     no_html: bool = typer.Option(False, "--no-html", help="仅写 JSON 摘要，不生成交互式 HTML 报告"),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="显示堆栈（调试）"),
 ) -> None:
@@ -109,6 +114,7 @@ def analyze_variant(
         md_mode=md_mode,
         prod_ns=prod_ns,
         generate_html=not no_html,
+        pdb_id=pdb_id,
     )
     try:
         pipeline = VUSPipeline(options)
@@ -135,6 +141,14 @@ def analyze_variant(
     table.add_column("结果", overflow="fold")
     table.add_row("UniProt / 映射", f"{m.uniprot_id} · {result.mapped.source} v{result.mapped.structure_version or '?'} · Chain {result.mapped.chain_id}:{result.mapped.mapped_res_seq}")
     table.add_row("WT 熔断校验", f"{result.mapped.wt_aa_in_canonical}{m.query.pos} = {result.mapped.wt_aa_in_structure} ✓ · 一致度 {result.mapped.alignment_identity:.1%}")
+    if result.pdb_crosscheck:
+        pc = result.pdb_crosscheck
+        resolution = f" · {pc.resolution_angstrom:.2f} Å" if pc.resolution_angstrom is not None else ""
+        table.add_row(
+            "PDB 交叉校验",
+            f"PDB {pc.pdb_id} · {pc.method or '结构'}{resolution} · Chain {pc.chain_id}:{pc.mapped_res_seq} · "
+            f"WT {pc.wt_aa_in_structure} ✓ · 一致度 {pc.alignment_identity:.1%}",
+        )
     stars = f" {'★' * m.clinvar_review_stars}{'☆' * (4 - m.clinvar_review_stars)}" if m.clinvar_review_stars is not None else ""
     table.add_row("ClinVar 注释", f"{m.clinvar_significance or '未检索到精确匹配（不代表良性）'}{stars}" + (f" · {m.clinvar_review_status}" if m.clinvar_review_status else ""))
     if f.plddt_target is not None:

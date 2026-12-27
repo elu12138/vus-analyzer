@@ -23,9 +23,9 @@
 
 | 验证 | 结果 |
 | --- | --- |
-| 默认非 live 测试套件 | **71 passed**（0 failed） |
-| 真实联网 + OpenMM live 测试 | **2 passed**（TP53 R175H 端到端；rsID 歧义 + MANE c.HGVS） |
-| 最终 CLI 真实 TP53 R175H | 退出码 0；生成 1,186,377-byte 离线 HTML + 23,350-byte JSON 摘要 |
+| 默认非 live 测试套件 | **75 passed**（0 failed） |
+| 真实联网 + OpenMM live 测试 | **2 passed**（TP53 R175H 端到端 + PDB 2OCJ 交叉校验；rsID 歧义 + MANE c.HGVS） |
+| 最终 CLI 真实 TP53 R175H | 退出码 0；生成 1,188,192-byte 离线 HTML + 25,559-byte JSON 摘要（含 PDB 2OCJ 交叉校验） |
 | 最终真实 HTTP Web 任务 | `202 → done`，44.2 s；报告与摘要均 HTTP 200；Chrome 无头渲染成功（3Dmol 视图有实际结构） |
 | 快速未弛豫模式 | 退出码 0；明确降级（6 对/1.02 Å 模板位阻伪影 vs 弛豫后 1 对/0.40 Å），拒绝以该模式输出校准概率 |
 | rsID 歧义（真实接口） | 退出码 1，明确报出 `TP53 p.Arg175Leu`、`TP53 p.Arg175His` 两个 canonical 候选，不静默取第一条 |
@@ -34,7 +34,7 @@
 | 显式溶剂 MD 技术冒烟 | WT/Mut 各 0.0005 ns、10 帧；OpenMM + DCD + MDTraj 分析跑通；总 633.3 s；**不能作生物结论** |
 | 校准脚本 | 随机合成数据上完成分组 OOF → ROC/PR/校准图 → YAML → 推理门控；**非真实性能证据** |
 
-**重要边界：** 没有加载校准权重时，平台只展示原始特征和规则标签，**不输出风险概率**；没有真实 ClinVar 训练好的权重随仓库发布。实验 PDB/SIFTS 自动分支、默认 ΔΔG 预测器、真实 5 ns 级 MD 尚未完成，详见 §6。
+**重要边界：** 没有加载校准权重时，平台只展示原始特征和规则标签，**不输出风险概率**；没有真实 ClinVar 训练好的权重随仓库发布。RCSB PDB + PDBe SIFTS 已作为可选交叉校验接入；自动优先选 PDB 作为主结构/建模分支、默认 ΔΔG 预测器、真实 5 ns 级 MD 尚未完成，详见 §6。
 
 ---
 
@@ -59,7 +59,7 @@
 | F-13 | **P1 重试/下载** | 原 tenacity 默认对任何异常重试（含 400/404），无退避上限；没有按 host 限速；`requests-cache`/streaming 配置未限制缓存状态码。 | 对永久错误做无用重试；被 NCBI 限流；坏响应入缓存。 | 只重试 408/425/429/5xx 与超时/连接错；指数退避带抖动、尊重 Retry-After、上限 30 s；allowable_codes=(200,)；仅成功 GET 缓存；host 最小间隔（NCBI 0.42 s 匿名）；支持 `NCBI_API_KEY`。测试覆盖 503→重试→成功、400 不重试、原子下载/复用。 |
 | F-14 | **P2 报告不可离线/注入** | 原模板 `<script src="https://3Dmol.org/build/3Dmol-min.js">` 依赖网络；仅大小写敏感替换 `</script>`；没有把 pLDDT 带入突变体视图（PDBFixer 输出 B-factor=0，会把按 B 着色的骨架误染为极低置信橙色）。 | 路演断网即失去 3D；脚本标签可被内联文本提前闭合；颜色信息完全错误。 | 随包内嵌 3Dmol.js 3.0.0；大小写不敏感替换脚本终结符，JSON `<` 转 `\u003c`；报告渲染时把 WT AF 的 pLDDT 仅复制为突变体坐标的显示 B-factor，坐标仍是 mutant。Chrome 无头截图最终报告，实际显示蓝色高置信骨架、洋红目标、红虚线冲突，不只是“HTML 里有 3Dmol 字符串”。 |
 | F-15 | **P2 失败不可审计** | 原 batch 捕获所有异常只打印“跳过”；CLI catch all 只打印短消息；没有错误记录/堆栈选项；rsID 未支持导致单参数形式报 GENE/MUTATION 错误。 | 无法知道校准样本为何丢、无法定位上游错误。 | batch 写 `*_errors.csv`（行号、输入、error_type、error），并保持成功矩阵干净；CLI `--verbose` 显示堆栈；`analyze rsID`/单个带空格字符串也可直接输入。批量演示已验证 1 成功/1 错误。 |
-| F-16 | **未完成（P2）** | 文档要求实验 PDB 优先，并用 PDBe SIFTS 做 auth 编号映射；参考代码没有 `mapping/pdb.py`。 | PDB 编号偏移/缺环只有 AF 路线，不能宣称自动选实验结构。 | **如实标为未完成**：当前来源只有 AlphaFold DB；没有宣称 PDB 自动优先/SIFTS 已实现。见 §6。 |
+| F-16 | **P2 → 已部分补齐** | 文档要求实验 PDB 优先，并用 PDBe SIFTS 做 auth 编号映射；参考代码没有 `mapping/pdb.py`。 | PDB 编号偏移/缺环只有 AF 路线，不能宣称自动选实验结构。 | 新增 `mapping/pdb.py` 与 `--pdb-id`：独立调 RCSB PDB 元数据/CIF + PDBe SIFTS；按 SIFTS 区间选候选链，再以同一全局比对 + WT 熔断确认残基；实测 PDB 2OCJ Chain A:175=R ✓（X-ray 2.05 Å，SIFTS P04637 94–312）。**仍非自动优先/主结构建模**；见 §6。 |
 
 ---
 
@@ -90,7 +90,7 @@
 
 | 命令 | 结果 |
 | --- | --- |
-| `.venv\Scripts\python.exe -m pytest -q` | **71 passed**；仅一条 FastAPI/Starlette TestClient 的第三方弃用警告 |
+| `.venv\Scripts\python.exe -m pytest -q` | **75 passed**；仅一条 FastAPI/Starlette TestClient 的第三方弃用警告 |
 | `.venv\Scripts\python.exe -m pytest -m live -q tests\test_live_tp53.py` | **2 passed**（联网、缓存、OpenMM 弛豫、报告、rsID、VEP） |
 
 覆盖重点（不只看“能导入”）：
@@ -112,6 +112,7 @@
 - UniProt：`P04637`（p53_HUMAN，canonical 393 aa，entryVersion 316）
 - 结构：`AF-P04637-F1` AlphaFold DB 模型 **v6**，UniProt range 1–393，链 A
 - 映射：1-based UniProt 175 → **Chain A:175**；WT 输入 R = 结构 R ✓；比对 identity/coverage **100%/100%**
+- 实验 PDB 交叉校验（`--pdb-id 2OCJ`）：独立调用 RCSB PDB（条目元数据 + CIF）与 PDBe SIFTS；**PDB 2OCJ** "Human p53 core domain in the absence of DNA"，X-ray **2.05 Å**，rev1.4；候选 Chain A → 结构 **A:175=R ✓**；序列比对一致度 **100%**、覆盖度 **49.4%**；SIFTS P04637 区间 94–312、chain identity 100%。主结构/pLDDT/评分仍来自 AlphaFold DB，PDB 只用于交叉核对。
 - ClinVar：**Pathogenic**，review `reviewed by expert panel`，★★★☆（3/4），最近评估 2024-09-06，关联 Li-Fraumeni syndrome；ClinVar record VCV/文档中显示于摘要
 - 外部注释：AlphaMissense 0.986（类别 P；多转录本数组取最大值，仅参考），REVEL 0.922；gnomAD exome AF≈3.99e-6（实际 retrieved 值见摘要）
 - pLDDT：目标 **96.62**，5 Å CA 均值 **96.08**；高置信，门控通过
@@ -124,7 +125,7 @@
   - 盐桥 Δ0；PAE：8 个序列远端 Cα 接触，平均界面 PAE 1.12、最大 1.5，未见高不确定标记（仅刚性线索，不证明变构）
 - ΔΔG：N/A（未接预测器；不是 0）；Tier 2 MD：relax 模式不触发
 - 结构评分：**未加载校准权重 → 未输出概率**（不伪造）
-- 产物：`demo_outputs/tp53_r175h/reports/TP53_R175H_report.html`（1,186,377 bytes，单文件内嵌 3Dmol）；摘要 JSON 23,350 bytes；最终截图 `demo_outputs/tp53_r175h_report_top.png`。
+- 产物：`demo_outputs/tp53_r175h/reports/TP53_R175H_report.html`（1,188,192 bytes，单文件内嵌 3Dmol，含 PDB 交叉校验卡片）；摘要 JSON 25,559 bytes；最终截图 `demo_outputs/tp53_r175h_report_top.png`。
 - Chrome 无头加载该本地文件（`--enable-webgl --use-angle=swiftshader` 等）后实际生成了结构 canvas，目标洋红、邻居红虚线、α 螺旋蓝色高置信；不是仅字符串存在。
 
 ### 4.3 快速模式对照（同一 R175H）
@@ -230,10 +231,9 @@ CLI `--md-mode none`：
    - 运行 `calibrate_weights.py`，检查 ROC/PR/calibration、各 pLDDT 分层、基因分组折间方差；做**独立外部/时间切分**验证，不要只报 OOF；必要时做阈值再校准和特征简化（pLDDT 与 local mean 高度相关）。
    - 当前 `configs/` 不含真实权重；无权重时前端和 CLI 都显示“未校准/不输出概率”。
 
-2. **实验 PDB + SIFTS 分支**
-   - 补 `mapping/pdb.py`：UniProt PDB 列表→分辨率/覆盖/一致性筛选；SIFTS auth 编号/插入码 ↔ UniProt 映射；与序列比对做交叉校验；
-   - 处理多链、altloc、缺失环、配体、金属离子、二硫键、翻译后修饰；
-   - 同样执行 WT 熔断并重新校验 mutant 残基；pLDDT 缺失时评分门控应保持“不输出概率”，不要用 B-factor 冒充 pLDDT。
+2. **实验 PDB + SIFTS：从可选交叉校验到自动优先选模（P4 后更新）**
+   - 已补 `mapping/pdb.py` 与 `--pdb-id`：UniProt PDB 元数据/CIF 下载、PDBe SIFTS 映射、SIFTS 区间候选链、序列比对 + WT 熔断；真实 2OCJ 交叉校验通过（见 §4.2）。P4 的公开数据原型测试即使用该通路。
+   - **仍缺**：自动从 UniProt PDB 列表按分辨率/覆盖/一致性选最佳实验结构并作为主建模来源；处理 altloc、缺失环、配体、金属离子、二硫键、翻译后修饰；PDB 主结构下 pLDDT 缺失时如何保留“不输出概率”门控（不能用 B-factor 冒充 pLDDT）。当前主结构/建模/评分仍基于 AlphaFold DB。
 
 3. **稳定性预测（ΔΔG）**
    - 接入经许可/可复现的 ThermoMPNN/DDGun/FoldX（或用户提供的回调基准）；统一 sign 约定：正值=去稳定；单位/校准/不确定度进报告；
@@ -266,7 +266,7 @@ CLI `--md-mode none`：
 | Web 首页/报告 Chrome 截图 | `demo_outputs/web_home_final.png`、`tp53_r175h_report_top.png` |
 | MD 技术冒烟（非生物结论） | `demo_outputs/md_smoke/` |
 | 合成校准烟测（非真实性能） | `demo_outputs/synthetic_calibration_smoke/` |
-| 自动测试代码 | `tests/`（71 非 live + 2 live） |
+| 自动测试代码 | `tests/`（75 非 live + 2 live） |
 | 阈值 | `configs/thresholds.yaml` |
 | 依赖锁定 | `requirements-lock.txt` |
 
@@ -284,6 +284,23 @@ $env:VUS_WEB_WORK_DIR = "data/web"
 
 ---
 
-## 8. 一句话反馈
+## 8. P4 生信原型脱敏演示交付物（后续补齐）
 
-原方案最有价值的思想——**不要静默地将就**（不要让 WT 冒充 mutant、不要拿编号硬索引、不要给无序区一个看似精确的概率）——我们把它从注释变成了代码里的硬门、异常和可追溯的降级说明。平台作为科研原型已经可用、可测、可复现；但离“临床级/论文级通用工具”仍差真实基准校准、独立验证、PDB/SIFTS、可靠 ΔΔG 与真正的长时 MD。任何把当前研究用分数当临床概率、或把合成/冒烟数字写成真实性能的表述，都应当被拒绝。
+按补充的 P4 验收图完成；文件全部位于 `docs/p4/` 并推送 GitHub：
+
+| P4 要求 | 交付物 | 核验要点 |
+| --- | --- | --- |
+| 1 张四步架构图（多库接口 → 结构映射 → 特征提取 → 报告） | `docs/p4/01_四步架构图.png`（3840×2160，16:9）/ `.pdf`（1 页） | 四步横向箭头；列出实际调用的 UniProt REST、NCBI ClinVar E-utilities、RCSB PDB + PDBe SIFTS、Ensembl VEP、MyVariant、AlphaFold DB；示例数字来自真实运行 |
+| 1 页用 ClinVar 公开经典突变跑出的脱敏报告截图，标明“公开数据原型测试” | `docs/p4/02_公开数据原型测试_脱敏报告截图.png`（2246×1588，A4 横向）/ `.pdf`（1 页 A4 横向） | 顶部大字“公开数据原型测试”；题头/声明/页脚三处标注脱敏/公开数据/非临床；“TP53 p.Arg175His”为 ClinVar 经典公开阳性对照；3D 图为真实报告的 Chrome 实机截图；数值来自同次 `summary.json`（pLDDT 96.62、RSA 0.0316、位阻 1 vs 0、氢键 0→1、PAE 8，PDB 2OCJ 交叉校验 A:175=R） |
+| 能独立调 PDB/UniProt/NCBI/ClinVar 接口做结构映射与多源数据整理 | `src/vus_analyzer/mapping/pdb.py`、`src/vus_analyzer/mapping/alphafold.py`、`src/vus_analyzer/retrieval/aggregator.py`；`--pdb-id 2OCJ`、`--hgvs ...`、`TP53 R175H` 入口 | `tests/test_pdb.py`（4 项）+ live 测试共 **75 + 2 passed**；真实 CLI 日志与摘要见 `demo_outputs/tp53_r175h_cli.log` / `summary.json`；公开接口版本进入报告血缘 |
+
+- 生成源文件：`docs/p4/source/architecture.html`、`docs/p4/source/report_snapshot.html`；3D 视图裁剪来自 `demo_outputs/tp53_r175h_report_top.png`。PNG 与 PDF 均已核验为单页。
+- 脱敏声明：仅使用公开数据库/结构与计算读数，无患者、样本、家庭或任何个人健康信息；原 HTML 报告与 JSON 摘要均为同次公开数据运行产物。
+- 复现：`vus-analyze analyze TP53 R175H --md-mode relax --pdb-id 2OCJ --work-dir demo_outputs\\tp53_r175h`，然后按 `docs/p4/P4_交付说明.md` 的 Chrome headless 命令重新渲染。
+- 解释边界：ClinVar 将 R175H 标为 Pathogenic 且为 expert-panel 3 星；它是流程验证的阳性对照，不是 VUS 诊断。结构分数未加载校准权重 → 不输出概率；ΔΔG N/A；所有输出仅供科研。
+
+---
+
+## 9. 一句话反馈
+
+原方案最有价值的思想——**不要静默地将就**（不要让 WT 冒充 mutant、不要拿编号硬索引、不要给无序区一个看似精确的概率）——我们把它从注释变成了代码里的硬门、异常和可追溯的降级说明。平台作为科研原型已经可用、可测、可复现；但离“临床级/论文级通用工具”仍差真实基准校准、独立验证、PDB/SIFTS 主结构自动化、可靠 ΔΔG 与真正的长时 MD。任何把当前研究用分数当临床概率、或把合成/冒烟数字写成真实性能的表述，都应当被拒绝。

@@ -26,6 +26,7 @@ def test_live_tp53_r175h_end_to_end():
         weights_yaml=None,
         md_mode=MDMode.RELAX,
         generate_html=True,
+        pdb_id="2OCJ",
     )
     pipeline = VUSPipeline(options)
     result = pipeline.run("TP53 R175H")
@@ -40,12 +41,23 @@ def test_live_tp53_r175h_end_to_end():
     assert result.features.plddt_target is not None and result.features.plddt_target > 90
     assert result.features.hbond_geometry_valid is True
     assert result.features.clash_count >= 0
+    assert result.pdb_crosscheck is not None
+    assert result.pdb_crosscheck.pdb_id == "2OCJ"
+    assert result.pdb_crosscheck.chain_id == "A"
+    assert result.pdb_crosscheck.mapped_res_seq == 175
+    assert result.pdb_crosscheck.wt_aa_in_structure == "R"
+    assert result.pdb_crosscheck.resolution_angstrom == pytest.approx(2.05)
+    assert result.pdb_crosscheck.alignment_identity > 0.99
+    assert result.pdb_crosscheck.alignment_coverage > 0.45
+    assert result.pdb_crosscheck.sifts_uniprot_start <= 175 <= result.pdb_crosscheck.sifts_uniprot_end
     assert result.score_result is None
     assert result.report_path is not None and result.report_path.is_file()
     html = result.report_path.read_text(encoding="utf-8")
     assert "TP53 p.Arg175His" in html and "$3Dmol" in html
+    assert "实验 PDB 结构交叉校验" in html and "PDB 2OCJ" in html
     summary = json.loads(result.summary_json_path.read_text(encoding="utf-8"))
     assert summary["calibrated_score"] is None
+    assert summary["pdb_crosscheck"]["pdb_id"] == "2OCJ"
     assert summary["metadata"]["query"]["gene"] == "TP53"
     shutil.rmtree(work, ignore_errors=True)
 

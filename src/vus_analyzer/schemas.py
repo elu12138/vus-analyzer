@@ -162,6 +162,31 @@ class MappedStructure(Contract):
     mapping_notes: list[str] = Field(default_factory=list)
 
 
+class PdbCrossCheck(Contract):
+    """Optional experimental-structure residue check kept separate from the primary model."""
+
+    pdb_id: str
+    title: str | None = None
+    method: str | None = None
+    resolution_angstrom: float | None = None
+    revision_date: str | None = None
+    source_url: str
+    structure_path: Path
+    chain_id: str
+    mapped_res_seq: int
+    mapped_insertion_code: str = ""
+    source_uniprot_pos: int
+    wt_aa_in_structure: str
+    alignment_identity: float = Field(ge=0.0, le=1.0)
+    alignment_coverage: float = Field(ge=0.0, le=1.0)
+    sifts_uniprot_start: int | None = None
+    sifts_uniprot_end: int | None = None
+    sifts_chain_identity: float | None = Field(default=None, ge=0.0, le=1.0)
+    sifts_coverage: float | None = Field(default=None, ge=0.0, le=1.0)
+    sifts_url: str
+    notes: list[str] = Field(default_factory=list)
+
+
 class StaticFeatureReport(Contract):
     plddt_target: float | None = None
     plddt_local_mean: float | None = None

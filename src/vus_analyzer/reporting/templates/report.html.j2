@@ -223,6 +223,9 @@
           {% if features.geometry_relaxed %}
             <span class="pill">OBC2 局部最小化 · 非显式溶剂 MD</span>
           {% endif %}
+          {% if pdb_crosscheck %}
+            <span class="pill">PDB {{ pdb_crosscheck.pdb_id }} 交叉校验 ✓</span>
+          {% endif %}
         </div>
       </div>
     </header>
@@ -505,6 +508,33 @@
       </article>
     </section>
 
+    {% if pdb_crosscheck %}
+    <section class="card" style="margin-top:18px;">
+      <div class="section-head">
+        <div><h2>实验 PDB 结构交叉校验</h2><p class="section-kicker">独立调用 RCSB PDB 与 PDBe SIFTS；仅交叉核对，不替代 AlphaFold 主结构、pLDDT 或评分</p></div>
+        <span class="tag teal">PDB {{ pdb_crosscheck.pdb_id }} · {{ pdb_crosscheck.method or "结构" }}{% if pdb_crosscheck.resolution_angstrom is not none %} · {{ "%.2f"|format(pdb_crosscheck.resolution_angstrom) }} Å{% endif %}</span>
+      </div>
+      <div class="layout three-col">
+        <div><h3>实验结构与链</h3><dl class="kv">
+          <dt>PDB 条目标题</dt><dd>{{ pdb_crosscheck.title or "N/A" }}</dd>
+          <dt>实验方法 / 分辨率</dt><dd>{{ pdb_crosscheck.method or "N/A" }} · {% if pdb_crosscheck.resolution_angstrom is not none %}{{ "%.2f"|format(pdb_crosscheck.resolution_angstrom) }} Å{% else %}N/A{% endif %}</dd>
+          <dt>修订日期</dt><dd>{{ pdb_crosscheck.revision_date or "N/A" }}</dd>
+        </dl></div>
+        <div><h3>独立映射与熔断</h3><dl class="kv">
+          <dt>候选链与结构编号</dt><dd>Chain {{ pdb_crosscheck.chain_id }}:{{ pdb_crosscheck.mapped_res_seq }}{{ pdb_crosscheck.mapped_insertion_code }}</dd>
+          <dt>WT 校验</dt><dd>UniProt {{ pdb_crosscheck.source_uniprot_pos }} → 结构 {{ pdb_crosscheck.wt_aa_in_structure }} ✓</dd>
+          <dt>序列比对</dt><dd>一致度 {{ "%.1f"|format(pdb_crosscheck.alignment_identity * 100) }}% · 覆盖度 {{ "%.1f"|format(pdb_crosscheck.alignment_coverage * 100) }}%</dd>
+        </dl></div>
+        <div><h3>SIFTS 与边界</h3><dl class="kv">
+          <dt>SIFTS UniProt 区间</dt><dd>{{ pdb_crosscheck.sifts_uniprot_start }}–{{ pdb_crosscheck.sifts_uniprot_end }}{% if pdb_crosscheck.sifts_chain_identity is not none %} · chain identity {{ "%.1f"|format(pdb_crosscheck.sifts_chain_identity * 100) }}%{% endif %}</dd>
+          <dt>SIFTS 覆盖度</dt><dd>{% if pdb_crosscheck.sifts_coverage is not none %}{{ "%.1f"|format(pdb_crosscheck.sifts_coverage * 100) }}%{% else %}N/A{% endif %}</dd>
+          <dt>解释边界</dt><dd>只证明公开实验结构中的 WT 残基映射一致，不证明突变效应或功能后果。</dd>
+        </dl></div>
+      </div>
+      <p class="tiny" style="margin:10px 0 0;">{% for note in pdb_crosscheck.notes %}{{ note }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    </section>
+    {% endif %}
+
     <section class="card" style="margin-top:18px;">
       <div class="section-head">
         <div><h2>方法、数据血缘与可复现参数</h2><p class="section-kicker">每条结论都尽量可以回溯源数据、坐标与阈值</p></div>
@@ -521,6 +551,7 @@
             <dt>WT 熔断</dt><dd>{{ mapped.wt_aa_in_canonical }} = {{ mapped.wt_aa_in_structure }} ✓</dd>
             <dt>序列比对</dt><dd>一致度 {{ "%.1f"|format(mapped.alignment_identity * 100) }}% · 覆盖度 {{ "%.1f"|format(mapped.alignment_coverage * 100) }}%</dd>
             <dt>映射方法</dt><dd class="mono" style="font-size:11px;">{{ mapped.mapping_method }}</dd>
+            {% if pdb_crosscheck %}<dt>实验 PDB</dt><dd>PDB {{ pdb_crosscheck.pdb_id }} · Chain {{ pdb_crosscheck.chain_id }}:{{ pdb_crosscheck.mapped_res_seq }} · WT {{ pdb_crosscheck.wt_aa_in_structure }} ✓ · 仅交叉校验</dd>{% endif %}
             {% if metadata.uniprot_annotation_date %}<dt>UniProt 注释更新</dt><dd>{{ metadata.uniprot_annotation_date }}</dd>{% endif %}
           </dl>
         </div>

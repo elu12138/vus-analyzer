@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>公开数据原型测试 · TP53 p.Arg175His · 脱敏报告截图</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1123px; height: 794px; overflow: hidden; background: #eef3f6; color: #102331; font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { background: radial-gradient(circle at 3% 0%, rgba(14,116,144,.15), transparent 24rem), radial-gradient(circle at 98% 2%, rgba(37,99,235,.08), transparent 24rem), #eef3f6; }
+  .page { width: 1123px; height: 794px; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .hero { flex: 0 0 102px; border-radius: 17px; padding: 16px 21px 14px; background: linear-gradient(125deg,#0a2940 0%,#104159 60%,#0d6578 100%); color: #f5fbff; display: flex; justify-content: space-between; align-items: center; gap: 16px; position: relative; overflow: hidden; box-shadow: 0 12px 26px rgba(7,41,61,.2); }
+  .hero::after { content:""; position:absolute; width:260px; height:260px; border-radius:50%; border:1px solid rgba(255,255,255,.14); right:-80px; top:-135px; box-shadow:0 0 0 30px rgba(255,255,255,.03),0 0 0 62px rgba(255,255,255,.018); }
+  .hero-copy { position: relative; z-index:1; }
+  .eyebrow { font-size: 9px; font-weight: 750; letter-spacing: .16em; color: #9edbe6; text-transform: uppercase; margin-bottom: 3px; }
+  h1 { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: -.04em; font-weight: 780; }
+  .sub { margin: 4px 0 0; font-size: 11px; color: #c5e3ec; letter-spacing: .005em; }
+  .hero-right { position: relative; z-index:1; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; }
+  .stamp { background: #f3b84b; color: #3e2905; border: 2px solid rgba(255,255,255,.66); border-radius: 11px; padding: 7px 15px 6px; text-align: center; transform: rotate(-1deg); box-shadow: 0 4px 0 rgba(4,27,41,.2); }
+  .stamp strong { display:block; font-size: 19px; font-weight: 850; letter-spacing: .08em; line-height: 1.2; }
+  .stamp span { display:block; font-size: 7.5px; font-weight: 750; letter-spacing: .09em; margin-top: 1px; }
+  .hero-right .tiny { color: #d4eef4; font-size: 8.5px; letter-spacing: .05em; }
+  .disclaimer { flex: 0 0 29px; border-radius: 9px; border: 1px solid #f0d19a; background: #fff9ec; color: #6c4309; padding: 5px 11px; font-size: 9px; line-height: 1.6; display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; }
+  .disclaimer b { color: #7d3d06; }
+  .main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 554px minmax(0,1fr); gap: 12px; }
+  .left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card { background: #fff; border: 1px solid #d8e3e9; border-radius: 14px; box-shadow: 0 6px 18px rgba(12,45,69,.055); }
+  .viewer { padding: 11px 12px 9px; display: flex; flex-direction: column; gap: 7px; flex: 1 1 auto; min-height: 0; }
+  .sec-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .sec-head h2 { margin:0; font-size: 14px; letter-spacing: -.02em; line-height:1.2; }
+  .sec-head .kicker { margin-top:2px; color:#6a7e8d; font-size:8.5px; }
+  .tag { display:inline-flex; align-items:center; padding: 3px 7px; border-radius: 999px; font-size: 8px; font-weight: 750; white-space: nowrap; background: #e7f3f7; color: #26576c; }
+  .tag.teal { background:#d7f1f4; color:#0b5969; }
+  .tag.green { background:#dff7e9; color:#095e40; }
+  .tag.amber { background:#fff0c8; color:#7a4b05; }
+  .tag.blue { background:#e4eeff; color:#1f4f98; }
+  .viewer img { display: block; width: 100%; height: 318px; object-fit: cover; object-position: center 48%; border-radius: 9px; border: 1px solid #d6e3ea; background: #f9fcfd; }
+  .viewer .caption { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:8px; color:#5d7281; }
+  .viewer .caption b { color:#0c5268; }
+  .viewer .legend { display:flex; flex-wrap:wrap; gap:3px 9px; align-items:center; font-size:7.5px; color:#6c7f8c; }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:3px; vertical-align:-1px; }
+  .lineage { padding: 8px 12px 9px; display:flex; flex-direction:column; gap:4px; }
+  .lineage h3 { margin:0; font-size:10.5px; letter-spacing:.01em; }
+  .lineage .row { display:flex; gap:6px; align-items:flex-start; font-size:8.6px; line-height:1.5; color:#435f71; }
+  .lineage .row b { flex:0 0 auto; color:#143b52; min-width:53px; }
+  .pdb { border:1px solid #c8dbf6; background:#eef5ff; border-radius:8px; padding:6px 8px; font-size:8.6px; line-height:1.55; color:#315777; }
+  .pdb b { color:#1c4b8c; }
+  .right { display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .clinvar { padding:10px 12px 9px; }
+  .classification { display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap; }
+  .classification .label { color:#a21d15; font-size:21px; font-weight:820; letter-spacing:-.02em; line-height:1.1; }
+  .stars { color:#c77700; font-size:13px; letter-spacing:1px; }
+  .cv-meta { margin-top:5px; display:grid; grid-template-columns: 1fr 1fr; gap:2px 10px; font-size:8.7px; line-height:1.5; color:#506b7d; }
+  .cv-meta b { color:#29475b; }
+  .cv-note { margin-top:5px; color:#6a7e8d; font-size:8px; line-height:1.45; }
+  .metrics { padding:9px 10px 9px; }
+  .metrics-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:6px; margin-top:6px; }
+  .m { border:1px solid #e0eaef; border-radius:8px; background:#fbfdfe; padding:6px 7px 5px; min-height:52px; }
+  .m .k { color:#68808f; font-size:7.5px; letter-spacing:.04em; font-weight:750; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .m .v { font-size:18px; line-height:1.15; font-weight:820; letter-spacing:-.025em; margin-top:1px; color:#143b50; white-space:nowrap; }
+  .m .v small { font-size:8px; font-weight:650; color:#6e8391; letter-spacing:0; }
+  .m .s { color:#718491; font-size:7.8px; line-height:1.35; margin-top:1px; }
+  .m.warn { background:#fff8eb; border-color:#efd49d; }
+  .m.warn .v { color:#82500a; }
+  .evidence { padding:9px 12px 9px; display:flex; flex-direction:column; gap:5px; }
+  .evidence ul { margin:0; padding:0; list-style:none; display:grid; gap:4px; }
+  .evidence li { position:relative; padding-left:14px; font-size:8.9px; line-height:1.5; color:#3d596d; }
+  .evidence li::before { content:"✓"; position:absolute; left:0; top:1px; width:11px; height:11px; display:grid; place-items:center; border-radius:50%; background:#c6f1e0; color:#075f4b; font-size:7px; font-weight:800; }
+  .evidence li.warn::before { content:"!"; background:#ffe0a0; color:#7d4c05; }
+  .boundary { border-radius:9px; border:1px solid #efd29a; background:#fff8eb; color:#6d450b; font-size:8.5px; line-height:1.5; padding:6px 8px; }
+  .boundary b { color:#7f3d06; }
+  .foot { flex: 0 0 38px; border-radius:10px; background:#fff; border:1px solid #d7e3e9; padding:6px 11px; display:flex; justify-content:space-between; align-items:center; gap:10px; color:#5b7383; font-size:8px; line-height:1.45; }
+  .foot b { color:#1b4057; }
+  .foot .rightfoot { text-align:right; white-space:nowrap; }
+  @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } .hero,.card,.foot { box-shadow:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">P4 · 公开数据原型测试 · 脱敏报告快照 &nbsp;/&nbsp; DE-IDENTIFIED REPORT SNAPSHOT</div>
+      <h1>TP53 p.Arg175His</h1>
+      <p class="sub">遗传病错义突变分析原型 · VUS Structural Evidence Workbench &nbsp;|&nbsp; ClinVar 公开经典变异 · UniProt P04637 · c.524G&gt;A / chr17:g.7675088C&gt;T</p>
+    </div>
+    <div class="hero-right">
+      <div class="stamp"><strong>公开数据原型测试</strong><span>PUBLIC DATA · NO PATIENT DATA · RESEARCH ONLY</span></div>
+      <div class="tiny">脱敏：仅公开数据库记录与计算读数</div>
+    </div>
+  </header>
+
+  <div class="disclaimer"><b>公开数据原型测试 · 仅供科研：</b>本页来自公开 ClinVar / UniProt / AlphaFold DB / RCSB PDB / PDBe SIFTS 的真实原型运行；不含任何患者、样本或个人健康信息。不是临床诊断，不构成 ACMG/AMP 分类。</div>
+
+  <div class="main">
+    <div class="left">
+      <section class="card viewer">
+        <div class="sec-head">
+          <div><h2>交互式三维结构视图</h2><div class="kicker">局部弛豫突变体 · 实际离线报告页面实机截图</div></div>
+          <span class="tag teal">AlphaFoldDB · AF-P04637-F1 v6</span>
+        </div>
+        <img src="../assets/tp53_r175h_3d_view.png" alt="TP53 R175H 突变体的真实 3D 报告视图截图" />
+        <div class="caption"><b>Chain A : 175</b><span>输入 R175H → 结构 WT R（熔断校验通过）</span><span>真实突变 HIS · 8 Å OBC2 局部弛豫</span></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#0053D6"></i>极高 pLDDT ≥90</span>
+          <span><i class="dot" style="background:#65CBF3"></i>高 70–90</span>
+          <span><i class="dot" style="background:#FFDB13"></i>低 50–70</span>
+          <span><i class="dot" style="background:#FF7D45"></i>极低 &lt;50</span>
+          <span><i class="dot" style="background:#D946EF"></i>目标位点</span>
+          <span><i class="dot" style="background:#EF4444"></i>位阻提示</span>
+        </div>
+        <div class="pdb"><b>PDB 2OCJ 交叉校验</b> · X-ray 2.05 Å · Chain A:175 = R ✓ · 比对一致度 100% · 覆盖度 49.4% · SIFTS P04637 94–312 · 链 identity 100%<br/><span style="color:#617991;">独立调用 RCSB PDB / PDBe SIFTS；仅作实验结构交叉核对，不替代 AlphaFold 主结构或 pLDDT 门控。</span></div>
+      </section>
+      <section class="card lineage">
+        <h3>数据血缘与可追溯性</h3>
+        <div class="row"><b>UniProt</b><span>P04637 · TP53_HUMAN · canonical 393 aa · entry v316 · 注释更新 2026-11-04</span></div>
+        <div class="row"><b>ClinVar</b><span>VCV000012374.89 · Variation ID 12374 · 最近评估 2024-09-06 · 关联文献 PMID 线索已获取</span></div>
+        <div class="row"><b>模型与版本</b><span>AlphaFold DB AF-P04637-F1 v6 · PDB 2OCJ rev1.4 · 报告运行 2026-12-27 04:31 UTC</span></div>
+      </section>
+    </div>
+
+    <div class="right">
+      <section class="card clinvar">
+        <div class="sec-head"><div><h2>ClinVar 公开注释 · 阳性流程对照</h2><div class="kicker">ClinVar germline classification（公开记录，不是本平台诊断）</div></div><span class="tag amber">公开数据</span></div>
+        <div class="classification"><span class="label">Pathogenic</span><span class="stars">★★★☆</span><span style="font-size:8.5px;color:#536e80;">reviewed by expert panel · 3/4 星</span></div>
+        <div class="cv-meta"><span><b>关联条件：</b>Li-Fraumeni syndrome</span><span><b>最近评估：</b>2024-09-06</span><span><b>蛋白变化：</b>p.Arg175His（R175H）</span><span><b>外部参考：</b>AlphaMissense 0.986 P · REVEL 0.922</span></div>
+        <div class="cv-note">说明：TP53 R175H 是 ClinVar 公开的经典阳性对照，用于验证检索 → 映射 → 建模 → 报告全链路；它不是 VUS 临床结论，也不代表任何个人检测结果。</div>
+      </section>
+
+      <section class="card metrics">
+        <div class="sec-head"><div><h2>静态结构读数 · 来自同次运行的 JSON 摘要</h2><div class="kicker">WT / Mut 真实坐标对照 · 门控与边界写在数值旁边</div></div><span class="tag green">局部弛豫完成</span></div>
+        <div class="metrics-grid">
+          <div class="m"><div class="k">pLDDT · target / 5Å mean</div><div class="v">96.62 <small>/ 96.08</small></div><div class="s">高置信；门控通过</div></div>
+          <div class="m"><div class="k">RSA · 相对溶剂可及表面积</div><div class="v">0.0316</div><div class="s">包埋核心区（阈值 0.20）</div></div>
+          <div class="m"><div class="k">位阻冲突 · Mut / WT</div><div class="v">1 <small>对</small> / 0</div><div class="s">最大重叠 0.40 Å（阈值边界）</div></div>
+          <div class="m"><div class="k">目标残基氢键 · WT → Mut</div><div class="v">0 → 1</div><div class="s">供体–H–受体几何 · 新增 3.39 Å</div></div>
+          <div class="m"><div class="k">PAE 远端 Cα 接触</div><div class="v">8</div><div class="s">平均界面 PAE 1.12 · 仅线索</div></div>
+          <div class="m warn"><div class="k">校准结构分数 / ΔΔG</div><div class="v">未输出 <small>/ N/A</small></div><div class="s">未加载权重 · 未接稳定性预测器</div></div>
+        </div>
+      </section>
+
+      <section class="card evidence">
+        <h3 style="margin:0;font-size:10.5px;">证据标签与置信度门控</h3>
+        <ul>
+          <li>真实突变体 HIS175：PDBFixer 模板突变 + 加氢，再以 OpenMM / AMBER14 OBC2 对 8 Å 局部侧链约束最小化；势能 79,806.6 → −57,098.4 kJ/mol。</li>
+          <li>WT 基线对照：位阻 0 对；突变体 1 对（HIS175 CE1…HIS193 O，2.82 Å，重叠 0.40 Å），处于阈值边界，不能当作强结构破坏证据。</li>
+          <li>局部氢键：WT 0 → Mut 1；新增 HIS175:ND1—GLN192:O（3.39 Å，角度 ≥120°）；PAE 线索不等于变构/功能结论。</li>
+          <li class="warn"><b>门控/边界：</b>未加载校准权重 → 结构扰动概率不出；pLDDT&lt;50 或几何未弛豫时同样不出分；ΔΔG N/A ≠ 0。</li>
+        </ul>
+        <div class="boundary"><b>仅供科研，不构成临床诊断或 ACMG/AMP 自动分类。</b> 结构分数未经真实临床队列验证，不应直接映射 PP3/BP4；请回到原始 ClinVar / 文献与实验验证。</div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span><b>来源与可复现：</b>github.com/elu12138/vus-analyzer · 报告 HTML：demo_outputs/tp53_r175h/reports/TP53_R175H_report.html · 公开产物与 JSON 摘要同源</span>
+    <span class="rightfoot"><b>公开数据原型测试</b> · 脱敏 · 仅科研 · 无患者信息 · 2026-12-27</span>
+  </footer>
+</div>
+</body>
+</html>

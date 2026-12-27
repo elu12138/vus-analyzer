@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>VUS 四步架构图 · 公开数据原型测试</title>
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #edf3f6; color: #102331; font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  body {
+    background:
+      radial-gradient(circle at 4% 4%, rgba(14, 116, 144, .16), transparent 31rem),
+      radial-gradient(circle at 97% 5%, rgba(37, 99, 235, .10), transparent 30rem),
+      #edf3f6;
+  }
+  .page { width: 1920px; height: 1080px; padding: 30px 42px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .hero {
+    height: 168px; flex: 0 0 168px; border-radius: 25px; padding: 27px 34px 25px;
+    background: linear-gradient(125deg, #0a2940 0%, #104159 58%, #0d6578 100%);
+    color: #f5fbff; display: flex; justify-content: space-between; gap: 30px; align-items: center;
+    position: relative; overflow: hidden; box-shadow: 0 20px 45px rgba(7, 41, 61, .22);
+  }
+  .hero::after { content: ""; position: absolute; right: -80px; top: -190px; width: 450px; height: 450px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; box-shadow: 0 0 0 46px rgba(255,255,255,.03), 0 0 0 98px rgba(255,255,255,.018); }
+  .hero-copy { position: relative; z-index: 1; }
+  .eyebrow { color: #9edbe6; font-size: 14px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 7px; }
+  h1 { margin: 0; font-size: 43px; line-height: 1.2; letter-spacing: -.045em; font-weight: 760; }
+  .sub { margin: 8px 0 0; color: #c6e2eb; font-size: 18px; letter-spacing: .015em; }
+  .accent { color: #99edf2; }
+  .hero-right { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex: 0 0 auto; }
+  .test-stamp {
+    background: #f3b84b; color: #3e2905; border: 3px solid rgba(255,255,255,.65);
+    border-radius: 18px; padding: 15px 25px 13px; text-align: center; transform: rotate(-1.5deg);
+    box-shadow: 0 8px 0 rgba(4, 27, 41, .22);
+  }
+  .test-stamp strong { display: block; font-size: 25px; font-weight: 850; letter-spacing: .08em; line-height: 1.25; }
+  .test-stamp span { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; letter-spacing: .11em; }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill { border: 1px solid rgba(255,255,255,.26); background: rgba(255,255,255,.08); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 650; color: #e8f9fc; white-space: nowrap; }
+  .pill.teal { background: #a8ebf1; color: #073847; border-color: transparent; }
+
+  .flow { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr); align-items: stretch; }
+  .arrow { display: flex; align-items: center; justify-content: center; }
+  .arrow span {
+    width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+    background: #0d6377; color: #fff; font-size: 24px; font-weight: 800; line-height: 1;
+    box-shadow: 0 5px 14px rgba(9, 72, 91, .24);
+  }
+  .step { min-width: 0; background: #fff; border: 1px solid #d8e3e9; border-radius: 20px; box-shadow: 0 10px 28px rgba(12, 45, 69, .07); overflow: hidden; display: flex; flex-direction: column; }
+  .step-head { padding: 17px 19px 14px; display: flex; align-items: center; gap: 11px; border-bottom: 1px solid #e4edf1; }
+  .num { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; font-weight: 850; letter-spacing: -.03em; color: #fff; flex: 0 0 auto; }
+  .t-teal .num { background: linear-gradient(135deg,#0b6f82,#0e9aae); }
+  .t-blue .num { background: linear-gradient(135deg,#1d4ed8,#3b82f6); }
+  .t-purple .num { background: linear-gradient(135deg,#6d28d9,#9333ea); }
+  .t-green .num { background: linear-gradient(135deg,#0f766e,#14b8a6); }
+  .step-head h2 { margin: 0; font-size: 25px; line-height: 1.15; letter-spacing: -.035em; }
+  .step-head .en { margin-top: 3px; color: #6b7d8b; font-size: 11.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+  .step-body { padding: 17px 19px 15px; display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
+  .lead { color: #3c586b; font-size: 15.5px; font-weight: 650; margin: 0 0 1px; }
+  .source-list { display: grid; gap: 8px; }
+  .source-item { display: grid; grid-template-columns: 114px 1fr; align-items: center; gap: 10px; min-height: 49px; padding: 8px 10px; border: 1px solid #e1ebf0; border-radius: 11px; background: #f8fbfc; }
+  .source-name { font-size: 12.5px; line-height: 1.25; font-weight: 800; color: #0d5267; }
+  .source-desc { font-size: 12.5px; line-height: 1.4; color: #425d70; }
+  .micro { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 2px; }
+  .micro span { border-radius: 7px; padding: 4px 8px; background: #e9f5f8; color: #0d5d70; font-size: 11.5px; font-weight: 650; }
+
+  .map-box { background: #f5f9fc; border: 1px solid #dce8ef; border-radius: 13px; padding: 11px 12px; text-align: center; }
+  .seq { font-family: "Cascadia Code", Consolas, monospace; font-size: 13px; color: #2c5068; font-weight: 650; }
+  .seq strong { color: #0b687d; }
+  .big-map { color: #1a3c54; font-weight: 750; font-size: 19px; margin-top: 3px; letter-spacing: -.02em; }
+  .down { color: #0e7f93; font-size: 17px; line-height: 1; margin: 1px 0; font-weight: 800; }
+  .mapped { background: linear-gradient(135deg,#0d566e,#0e8294); color: #fff; border-radius: 12px; padding: 12px 12px; text-align: center; }
+  .mapped .label { font-size: 12px; color: #c5eff5; letter-spacing: .05em; }
+  .mapped .value { font-size: 27px; font-weight: 800; letter-spacing: -.02em; margin-top: 1px; }
+  .check { display: flex; align-items: center; gap: 9px; border-radius: 11px; padding: 10px 11px; background: #ecfdf3; border: 1px solid #b8e5ce; color: #075e3b; font-size: 14px; font-weight: 700; }
+  .check .ok { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #14a66c; color: white; font-size: 13px; font-weight: 800; flex: 0 0 auto; }
+  .stop { margin-top: -3px; font-size: 12px; color: #78520a; background: #fff7e6; border: 1px solid #f0d6a4; border-radius: 8px; padding: 6px 9px; }
+  .pdb-box { margin-top: 1px; padding: 11px 12px; border-radius: 11px; background: #eef5ff; border: 1px solid #c9dbf8; }
+  .pdb-box b { color: #1d4b8f; font-size: 13.5px; }
+  .pdb-box p { margin: 4px 0 0; font-size: 12.3px; line-height: 1.55; color: #365575; }
+  .pdb-box code { font-family: "Cascadia Code", Consolas, monospace; font-size: 11.5px; }
+
+  .mutant { background: linear-gradient(135deg,#f1eafe,#f8f4ff); border: 1px solid #d7c4ee; border-radius: 12px; padding: 10px 11px; }
+  .mutant .mt { font-weight: 800; color: #6926b5; font-size: 14px; }
+  .mutant .ms { font-size: 11.7px; line-height: 1.5; color: #5a4574; margin-top: 3px; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .metric-mini { padding: 9px 9px 8px; border: 1px solid #e2ebf0; border-radius: 10px; background: #fbfdfe; min-height: 62px; }
+  .metric-mini .k { font-size: 10px; color: #668091; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+  .metric-mini .v { font-size: 19px; line-height: 1.18; margin-top: 1px; font-weight: 800; letter-spacing: -.025em; color: #183b50; }
+  .metric-mini .v small { font-size: 10px; color: #708391; font-weight: 650; letter-spacing: 0; }
+  .metric-mini .s { margin-top: 1px; font-size: 10.5px; line-height: 1.35; color: #718491; }
+  .metric-mini.warn { background: #fff8ec; border-color: #f0d6a4; }
+  .gate { margin-top: auto; background: #fff7e8; border: 1px solid #f0d49e; border-radius: 10px; padding: 8px 10px; font-size: 11.7px; line-height: 1.5; color: #68450a; }
+  .gate b { color: #8b4305; }
+
+  .artifact { display: flex; gap: 10px; flex-direction: column; }
+  .artifact-row { border-radius: 12px; padding: 10px 11px; border: 1px solid #dceae8; background: #f4fbf8; }
+  .artifact-row .ttl { font-weight: 800; color: #085e50; font-size: 14px; }
+  .artifact-row .ds { font-size: 11.8px; color: #416a63; line-height: 1.5; margin-top: 2px; }
+  .checks { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .checks li { position: relative; padding-left: 22px; font-size: 12.4px; line-height: 1.45; color: #38576b; }
+  .checks li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: #c6f1e6; color: #0d5e50; font-size: 10px; font-weight: 800; }
+  .checks li.dash::before { content: "!"; background: #ffe6a9; color: #7c4d04; }
+  .out { display: flex; gap: 7px; flex-wrap: wrap; margin-top: auto; }
+  .out span { border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 750; background: #e7f5f3; color: #0c6355; }
+  .out span.amber { background: #fff0c9; color: #744509; }
+
+  .bottom { flex: 0 0 76px; background: #fff; border: 1px solid #d7e3e9; border-radius: 16px; padding: 11px 17px; display: flex; align-items: center; justify-content: space-between; gap: 18px; box-shadow: 0 8px 20px rgba(12, 45, 69, .045); }
+  .chain { min-width: 0; }
+  .chain strong { display: block; font-size: 14.5px; color: #14374d; letter-spacing: -.01em; }
+  .chain span { display: block; margin-top: 2px; font-size: 11.6px; color: #6a7f8e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bottom-tags { display: flex; gap: 6px; flex: 0 0 auto; align-items: center; }
+  .tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 9px; background: #edf4f7; color: #38566b; font-size: 10.9px; font-weight: 700; white-space: nowrap; }
+  .tag.green { background: #e1f8ec; color: #086347; }
+  .tag.amber { background: #fff1cf; color: #7c4c06; }
+  .tag.navy { background: #0b2c44; color: #e7f8fb; }
+
+  @media print {
+    html, body { width: 1920px; height: 1080px; }
+    .hero, .step, .bottom { box-shadow: none; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">P4 · 生信原型脱敏演示 &nbsp;/&nbsp; Four-step architecture</div>
+      <h1>四步架构：从公开数据到<span class="accent">可追溯结构证据</span></h1>
+      <p class="sub">遗传病错义突变分析原型 &nbsp;·&nbsp; VUS Structural Evidence Workbench &nbsp;·&nbsp; 公开数据 · 脱敏 · 仅科研</p>
+    </div>
+    <div class="hero-right">
+      <div class="test-stamp"><strong>公开数据原型测试</strong><span>DE-IDENTIFIED · RESEARCH USE ONLY</span></div>
+      <div class="hero-pills"><span class="pill teal">独立调接口</span><span class="pill">WT 熔断校验</span><span class="pill">离线 3D 报告</span></div>
+    </div>
+  </header>
+
+  <main class="flow">
+    <section class="step t-teal">
+      <div class="step-head"><div class="num">01</div><div><h2>多库接口</h2><div class="en">Retrieve &amp; normalize</div></div></div>
+      <div class="step-body">
+        <p class="lead">一条输入，多源交叉核对</p>
+        <div class="source-list">
+          <div class="source-item"><div class="source-name">UniProt REST</div><div class="source-desc">canonical 序列 / 功能位点 / entry 版本</div></div>
+          <div class="source-item"><div class="source-name">NCBI ClinVar<br/>E-utilities</div><div class="source-desc">germline 分级 / 复核星级 / 冲突 / PMID</div></div>
+          <div class="source-item"><div class="source-name">RCSB PDB<br/>+ PDBe SIFTS</div><div class="source-desc">实验结构 CIF / UniProt–链映射交叉校验</div></div>
+          <div class="source-item"><div class="source-name">Ensembl VEP</div><div class="source-desc">MANE Select / c.HGVS → 蛋白变化</div></div>
+          <div class="source-item"><div class="source-name">MyVariant.info</div><div class="source-desc">gnomAD / AlphaMissense / REVEL 参考</div></div>
+          <div class="source-item"><div class="source-name">AlphaFold DB</div><div class="source-desc">单体模型 v6 / PAE JSON / 预测版本</div></div>
+        </div>
+        <div class="micro"><span>SQLite 缓存</span><span>限速</span><span>有限退避</span><span>版本化下载</span></div>
+      </div>
+    </section>
+
+    <div class="arrow"><span>→</span></div>
+
+    <section class="step t-blue">
+      <div class="step-head"><div class="num">02</div><div><h2>结构映射</h2><div class="en">Map &amp; validate</div></div></div>
+      <div class="step-body">
+        <div class="map-box"><div class="seq">UniProt <strong>P04637</strong> canonical · 393 aa</div><div class="down">↓</div><div class="big-map">全局双序列比对</div></div>
+        <div class="mapped"><div class="label">TP53 p.Arg175His 的目标残基</div><div class="value">Chain A : 175</div></div>
+        <div class="check"><span class="ok">✓</span><span>WT 熔断：输入 R175 = 结构 R175</span></div>
+        <div class="stop">落在缺口 / 残基不符 / isoform 疑似？<b>立即中止，不盲索引。</b></div>
+        <div class="pdb-box"><b>PDB 2OCJ 独立交叉校验</b><p>X-ray · <b>2.05 Å</b> · PDB Chain A:175 = R ✓<br/>比对一致度 <b>100%</b> · 覆盖度 <b>49.4%</b><br/><code>SIFTS: P04637 94–312 · chain identity 100%</code></p></div>
+        <div class="micro"><span>编号映射</span><span>缺口检测</span><span>插入码记录</span></div>
+      </div>
+    </section>
+
+    <div class="arrow"><span>→</span></div>
+
+    <section class="step t-purple">
+      <div class="step-head"><div class="num">03</div><div><h2>特征提取</h2><div class="en">Model &amp; extract</div></div></div>
+      <div class="step-body">
+        <div class="mutant"><div class="mt">R175H 真实突变体 · HIS</div><div class="ms">PDBFixer 模板突变 + 加氢 → OpenMM / AMBER14 · OBC2 · 局部 8 Å 约束最小化 → 残基名复核</div></div>
+        <div class="metrics">
+          <div class="metric-mini"><div class="k">pLDDT</div><div class="v">96.62</div><div class="s">5 Å CA 邻域均值 96.08</div></div>
+          <div class="metric-mini"><div class="k">RSA</div><div class="v">0.0316</div><div class="s">包埋核心 · 阈值 0.20</div></div>
+          <div class="metric-mini"><div class="k">位阻冲突 · Mut vs WT</div><div class="v">1 <small>对</small> / 0</div><div class="s">最大重叠 0.40 Å（阈值边界）</div></div>
+          <div class="metric-mini"><div class="k">局部氢键</div><div class="v">0 → 1</div><div class="s">供体–H–受体角 ≥120°</div></div>
+          <div class="metric-mini"><div class="k">PAE 远端接触</div><div class="v">8</div><div class="s">平均界面 PAE 1.12 · 线索非结论</div></div>
+          <div class="metric-mini warn"><div class="k">ΔΔG / 分数</div><div class="v">N/A</div><div class="s">未接预测器 / 未加载校准权重</div></div>
+        </div>
+        <div class="gate"><b>置信度门控先于评分：</b>pLDDT &lt; 50 或缺失、几何未弛豫 → <b>不出概率</b>；没有校准权重 → 明确显示“未校准”。</div>
+      </div>
+    </section>
+
+    <div class="arrow"><span>→</span></div>
+
+    <section class="step t-green">
+      <div class="step-head"><div class="num">04</div><div><h2>科研报告</h2><div class="en">Report &amp; trace</div></div></div>
+      <div class="step-body">
+        <div class="artifact">
+          <div class="artifact-row"><div class="ttl">单文件离线 HTML</div><div class="ds">内嵌 3Dmol.js 3.0.0 · pLDDT 着色 / 靶点高亮 / 5 Å 微环境 / 位阻虚线 · 无需网络</div></div>
+          <div class="artifact-row"><div class="ttl">JSON 摘要 + 数据血缘</div><div class="ds">UniProt / ClinVar / AlphaFold / PDB / SIFTS 版本 · 阈值 · 参数 · 已验证的本地坐标与警告</div></div>
+        </div>
+        <ul class="checks">
+          <li>可解释证据：位阻明细、氢键丢失/新增、功能区域重叠、PAE 线索</li>
+          <li>置信度门控：低置信度或几何未弛豫时明确拒绝输出概率</li>
+          <li>临床边界：非诊断声明、外部注释仅参考、N/A 不当成良性证据</li>
+          <li class="dash">当前状态：公开经典突变 TP53 p.Arg175His 的流程阳性对照；不是 VUS 临床结论</li>
+        </ul>
+        <div class="out"><span>CLI + Web</span><span>批量入口</span><span>可复现种子</span><span class="amber">非临床诊断</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="chain"><strong>证据链：公开接口 → 精准映射 → 实际突变体坐标 → 静态特征 → 可追溯报告</strong><span>图中读数是 TP53 p.Arg175His 的一次真实公开数据原型测试；数据源不含任何患者或个人信息。结构评分尚未校准 → 不输出概率。</span></div>
+    <div class="bottom-tags"><span class="tag green">公开数据</span><span class="tag green">脱敏</span><span class="tag amber">仅科研</span><span class="tag navy">github.com/elu12138/vus-analyzer</span></div>
+  </footer>
+</div>
+</body>
+</html>

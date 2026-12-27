@@ -10,6 +10,7 @@ from vus_analyzer.schemas import (
     FunctionalSite,
     MappedStructure,
     MutationQuery,
+    PdbCrossCheck,
     StaticFeatureReport,
     VariantMetadata,
 )
@@ -68,9 +69,20 @@ def test_report_is_single_file_offline_and_embeds_3dmol(tmp_path):
         wt_hbond_occupancy=0.8, mut_hbond_occupancy=0.4,
         replicates=1, notes=["动态测试注释"],
     )
+    pdb_check = PdbCrossCheck(
+        pdb_id="2OCJ", title="Human p53 core domain in the absence of DNA",
+        method="X-ray", resolution_angstrom=2.05, revision_date="2023-08-30",
+        source_url="https://www.rcsb.org/structure/2OCJ", structure_path=mapped.structure_path,
+        chain_id="A", mapped_res_seq=5, source_uniprot_pos=5, wt_aa_in_structure="F",
+        alignment_identity=1.0, alignment_coverage=0.5,
+        sifts_uniprot_start=1, sifts_uniprot_end=12, sifts_chain_identity=1.0,
+        sifts_coverage=0.55, sifts_url="https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/2ocj",
+        notes=["PDB 测试注释"],
+    )
     report = ReportGenerator().generate(
         metadata, mapped, features, output,
         dynamic_features=dynamic,
+        pdb_crosscheck=pdb_check,
         provenance={"duration_seconds": 1.2, "af_model": {"entry_id": "AF-P00000-F1", "tool_used": "test"}},
     )
     html = report.read_text(encoding="utf-8")
@@ -86,6 +98,8 @@ def test_report_is_single_file_offline_and_embeds_3dmol(tmp_path):
     assert "测试 warning" in html
     assert "Tier 2 短时显式溶剂 MD" in html
     assert "动态测试注释" in html
+    assert "实验 PDB 结构交叉校验" in html
+    assert "PDB 2OCJ" in html and "PDB 测试注释" in html
     assert "Undefined" not in html and "jinja2.exceptions" not in html
     assert '<script id="viewer-config" type="application/json">' in html
     # No raw template block syntax leaked into the output.

@@ -19,6 +19,7 @@ from vus_analyzer.mapping.aligner import StructureMapper
 from vus_analyzer.schemas import (
     DynamicFeatureReport,
     MappedStructure,
+    PdbCrossCheck,
     ScoreResult,
     StaticFeatureReport,
     VariantMetadata,
@@ -122,6 +123,7 @@ class ReportGenerator:
         *,
         score_result: ScoreResult | None = None,
         dynamic_features: DynamicFeatureReport | None = None,
+        pdb_crosscheck: PdbCrossCheck | None = None,
         provenance: dict[str, Any] | None = None,
         tool_version: str = __version__,
     ) -> Path:
@@ -171,6 +173,7 @@ class ReportGenerator:
             score_result=score_result,
             score_items=score_items,
             dynamic_features=dynamic_features,
+            pdb_crosscheck=pdb_crosscheck,
             overlapping_sites=self._find_overlapping_sites(metadata),
             structure_text=self._safe_inline_text(structure_text),
             viewer_config_json=json.dumps(viewer_config, ensure_ascii=False).replace("<", "\\u003c"),
@@ -184,4 +187,3 @@ class ReportGenerator:
         temp_path.write_text(html_content, encoding="utf-8")
         temp_path.replace(output_path)
         return output_path
-

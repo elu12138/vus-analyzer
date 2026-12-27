@@ -20,3 +20,5 @@ data/reports/
 data/web/
 acl-recovery/
 
+# Runtime SQLite response caches from demo runs (reproducible; never evidence itself)
+demo_outputs/**/cache/

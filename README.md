@@ -8,6 +8,21 @@
 
 ![TP53 R175H 真实离线报告](demo_outputs/tp53_r175h_report_top.png)
 
+## P4 生信原型脱敏演示
+
+按 P4 要求准备的“1 张四步架构图 + 1 页公开数据脱敏报告截图”，带 PNG（高分辨率）与单页 PDF，源文件在 [`docs/p4/`](docs/p4/)：
+
+| 交付物 | 图片 | PDF | 说明 |
+| --- | --- | --- | --- |
+| 四步架构图 | [`01_四步架构图.png`](docs/p4/01_四步架构图.png) | [`01_四步架构图.pdf`](docs/p4/01_四步架构图.pdf) | 多库接口 → 结构映射 → 特征提取 → 报告；16:9，3840×2160 |
+| 脱敏报告截图 | [`02_公开数据原型测试_脱敏报告截图.png`](docs/p4/02_公开数据原型测试_脱敏报告截图.png) | [`02_公开数据原型测试_脱敏报告截图.pdf`](docs/p4/02_公开数据原型测试_脱敏报告截图.pdf) | 1 页 A4 横向；TP53 p.Arg175His 公开 ClinVar 经典变异；显著标注 **公开数据原型测试**；真实 3D 视图实机截图 |
+
+![P4 四步架构图](docs/p4/01_四步架构图.png)
+
+![公开数据原型测试脱敏报告截图](docs/p4/02_公开数据原型测试_脱敏报告截图.png)
+
+交付说明与逐项对照见 [`docs/p4/P4_交付说明.md`](docs/p4/P4_交付说明.md)。报告截图只使用 ClinVar / UniProt / AlphaFold DB / RCSB PDB / PDBe SIFTS 的公开数据与结构读数，不含任何患者或个人信息；**不是临床诊断，不自动给出 ACMG/AMP 分类**。
+
 ## 已实现什么
 
 | 层级 | 实现 |
@@ -15,7 +30,7 @@
 | 输入标准化 | `GENE p.Arg175His` / `GENE R175H`、`--rsid`、`--hgvs`（Ensembl VEP，要求 MANE Select 且 GRCh38）；同一 rsID 映射到多个 canonical 蛋白变化时**明确拒绝猜选** |
 | 跨库检索 | UniProt Swiss-Prot（序列、功能位点、版本）、MyVariant（ClinVar/gnomAD/AlphaMissense/REVEL 参考）、ClinVar E-utilities esummary/elink（variant-level 生殖系分类、复核星级、文献） |
 | 网络可靠性 | requests-cache SQLite、按 host 限速、仅对 408/425/429/5xx 有限指数退避、原子下载、版本化模型文件名 |
-| 结构映射 | AlphaFold DB API（按目标位点/长度选模型分片）、全局双序列比对、结构编号映射、插入码记录、WT 残基**熔断**；不一致/落缺口立即中止 |
+| 结构映射 | AlphaFold DB API（按目标位点/长度选模型分片）、全局双序列比对、结构编号映射、插入码记录、WT 残基**熔断**；不一致/落缺口立即中止。可选 `--pdb-id`：独立调 RCSB PDB + PDBe SIFTS，对实验结构做同一位点的交叉校验（不替代 AF 主结构/pLDDT） |
 | 真实突变体 | PDBFixer 1.12 模板突变 + 补重原子/加氢；OpenMM/AMBER14 OBC2 **8 Å 局部约束能量最小化**；重新读入坐标校验目标残基确为突变型；绝不以 WT 冒充 mutant |
 | 静态特征 | pLDDT 目标/5 Å CA 邻域均值、PAE 界面线索、Shrake–Rupley RSA、WT vs Mut 位阻基线（排除肽键邻接/二硫键）、显式供体-H-受体氢键几何、盐桥、可选的 ΔΔG 回调 |
 | 门控评分 | pLDDT < 50 或缺失、或几何未弛豫时**不输出概率**；通过门控才计算 logit、逐特征 log-odds 贡献、阈值分层和研究用分数；无权重时不伪造分数 |
@@ -31,6 +46,9 @@
 ```powershell
 # 真实 TP53 R175H：检索 → 映射 → 局部弛豫真实突变体 → 特征 → 离线报告
 .\.venv\Scripts\vus-analyze.exe analyze TP53 R175H --md-mode relax
+
+# 同时交叉校验 RCSB PDB 2OCJ（X-ray 2.05 Å，Chain A:175，SIFTS P04637 94–312）
+.\.venv\Scripts\vus-analyze.exe analyze TP53 R175H --md-mode relax --pdb-id 2OCJ
 
 # 指定输出工作目录（报告会写到 <work-dir>/reports/）
 .\.venv\Scripts\vus-analyze.exe analyze TP53 R175H --work-dir data
@@ -125,7 +143,7 @@ vus-analyzer/
 ├── src/vus_analyzer/
 │   ├── schemas.py, config.py, parsing.py, errors.py
 │   ├── retrieval/{client,aggregator}.py
-│   ├── mapping/{alphafold,aligner}.py
+│   ├── mapping/{alphafold,aligner,pdb}.py
 │   ├── features/{mutagenesis,static_geom}.py
 │   ├── scoring/rules.py
 │   ├── md_bridge/{prep,analyzer}.py
@@ -133,16 +151,17 @@ vus-analyzer/
 │   ├── pipeline.py, batch.py, cli.py, web.py
 ├── src/pdbfixer/                  # 随包 PDBFixer 1.12.0 (MIT) + 原始许可/README
 ├── scripts/{build_clinvar_benchmark,calibrate_weights}.py
-├── tests/                         # 71 unit/integration + 2 live (联网/OpenMM)
+├── tests/                         # 75 unit/integration + 2 live (联网/OpenMM)
 ├── examples/batch_demo.csv
 ├── docs/FEEDBACK_REPORT.md        # 问题/修复/测试证据/限制的完整中文反馈
-└── demo_outputs/                  # 真实运行产物 + 截图；不含患者数据
+├── demo_outputs/                  # 真实运行产物 + 截图；不含患者数据
+└── docs/p4/                       # P4 四步架构图、单页公开数据脱敏报告截图及源 HTML
 ```
 
 ## 测试
 
 ```powershell
-# 默认：不联网、不跑重型 live/slow（71 passed）
+# 默认：不联网、不跑重型 live/slow（75 passed）
 .\.venv\Scripts\python.exe -m pytest -q
 
 # 真实联网 + 真实 OpenMM 的端到端（约 30–50 秒；2 passed）
@@ -155,7 +174,7 @@ vus-analyzer/
 
 - [`tp53_r175h_report.html`](demo_outputs/tp53_r175h/reports/TP53_R175H_report.html) — 真实离线交互式报告（自包含 3Dmol，可双击打开，无网络依赖）；
 - [`tp53_r175h_summary.json`](demo_outputs/tp53_r175h/reports/TP53_R175H_summary.json) — 同次运行的结构化摘要、数据血缘、坐标/阈值/日志路径；
-- [`tp53_r175h_cli.log`](demo_outputs/tp53_r175h_cli.log)、[`tp53_r175h_fast_cli.log`](demo_outputs/tp53_r175h_fast_cli.log) — 弛豫 vs 快速模式的真实 CLI 输出；
+- [`tp53_r175h_cli.log`](demo_outputs/tp53_r175h_cli.log)、[`tp53_r175h_fast_cli.log`](demo_outputs/tp53_r175h_fast_cli.log) — 弛豫+PDB 2OCJ 交叉校验 vs 快速模式的真实 CLI 输出；
 - [`tp53_r175h_report_top.png`](demo_outputs/tp53_r175h_report_top.png)、[`web_home_final.png`](demo_outputs/web_home_final.png) — 最终无头 Chrome 渲染截图；
 - [`batch_demo/features_matrix.csv`](demo_outputs/batch_demo/features_matrix.csv) + [`features_matrix_errors.csv`](demo_outputs/batch_demo/features_matrix_errors.csv) — 1 成功 / 1 错误隔离；
 - [`hgvs_check_cli.log`](demo_outputs/hgvs_check_cli.log) — MANE c.HGVS 真实归一化；
@@ -166,14 +185,14 @@ vus-analyzer/
 
 ## 明确未完成 / 不在本原型范围
 
-1. **实验 PDB + SIFTS 自动优先选模分支未接入**：当前结构来源为 AlphaFold DB。参考实现里的 `pdb.py/SIFTS` 路线未在本轮落地；需要时建议作为下一阶段，并先做 auth 编号/插入码/配体/多链/OXT/二硫键的集成测试。
+1. **实验 PDB/SIFTS 目前是可选交叉校验，不是自动优先选模**：`--pdb-id 2OCJ` 会独立调用 RCSB PDB 元数据/CIF 和 PDBe SIFTS，用同一套序列比对 + WT 熔断验证实验结构同一残基；主结构/pLDDT/评分仍来自 AlphaFold DB。尚未实现自动挑选最佳 PDB、PDB 作为主结构建模、配体/金属/多链/OXT/二硫键的完整处理。SIFTS 区间只作候选范围，具体残基号由比对确认。
 2. **ΔΔG 默认不可用**：仅保留 `PipelineOptions.ddg_predictor` 回调挂钩；没有打包 FoldX/ThermoMPNN/DDGun。报告显示 N/A 并说明“不是 0，不能据此判良性”。
 3. **ClinVar 权重校准尚未用真实弛豫特征跑完**：只验证了合成数据上的完整脚本/推理闭环。仓库**不附带**真实训练权重；没有 `configs/calibrated_weights.yaml` 时不会伪造概率。
 4. **Tier 2 MD 仅单重复、极短技术冒烟**；5 ns 在 CPU 上不现实（测到的 226k 原子体系约 50 s/350 步；总 10.6 分钟只跑完每个体系 0.0005 ns 生产段）。需要 GPU、更长平衡、重复与独立验证。
 5. **质子化/His 互变异构**采用 PDBFixer pH 7.4 内置规则，未接 PROPKA 等；氢位置是模型假设，不是实验事实。
 6. **临床解释边界**：研究用结构分数不是临床概率；AlphaMissense/REVEL 若为多转录本数组本平台取最大值，仅作参考，不进入评分/门控；ClinVar 缺失、gnomAD 缺失、ΔΔG N/A 都不是良性证据。
 
-完整的过程、问题清单和数字见 [`docs/FEEDBACK_REPORT.md`](docs/FEEDBACK_REPORT.md)。
+完整的过程、问题清单和数字见 [`docs/FEEDBACK_REPORT.md`](docs/FEEDBACK_REPORT.md)。P4 的两页交付物与逐项说明见 [`docs/p4/`](docs/p4/)。
 
 ## 第三方与许可
 

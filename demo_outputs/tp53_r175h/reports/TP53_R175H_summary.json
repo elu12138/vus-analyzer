@@ -1,6 +1,6 @@
 {
   "schema_version": "0.2.0",
-  "generated_at": "2026-12-26T18:29:48+00:00",
+  "generated_at": "2026-12-27T04:31:16+00:00",
   "tool": {
     "name": "vus-analyzer",
     "version": "0.2.0"
@@ -520,7 +520,7 @@
     "retrieval_warnings": [
       "AlphaMissense/REVEL 字段若为多转录本数组，平台取最大值作外部参考；它不参与 pLDDT 门控、结构评分或 ACMG 自动判定。"
     ],
-    "retrieved_at": "2026-12-26T18:29:24+00:00"
+    "retrieved_at": "2026-12-27T04:30:43+00:00"
   },
   "mapped": {
     "source": "AlphaFoldDB",
@@ -645,6 +645,31 @@
     }
   },
   "calibrated_score": null,
+  "pdb_crosscheck": {
+    "pdb_id": "2OCJ",
+    "title": "Human p53 core domain in the absence of DNA",
+    "method": "X-ray",
+    "resolution_angstrom": 2.05,
+    "revision_date": "2023-08-30",
+    "source_url": "https://www.rcsb.org/structure/2OCJ",
+    "structure_path": "demo_outputs\\tp53_r175h\\structures\\pdb\\PDB-2OCJ-rev1.4.cif",
+    "chain_id": "A",
+    "mapped_res_seq": 175,
+    "mapped_insertion_code": "",
+    "source_uniprot_pos": 175,
+    "wt_aa_in_structure": "R",
+    "alignment_identity": 1.0,
+    "alignment_coverage": 0.4936,
+    "sifts_uniprot_start": 94,
+    "sifts_uniprot_end": 312,
+    "sifts_chain_identity": 1.0,
+    "sifts_coverage": 0.557,
+    "sifts_url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/2ocj",
+    "notes": [
+      "可选实验结构交叉校验：主结构、pLDDT/PAE 与评分仍来自 AlphaFold DB；PDB 不参与 pLDDT 门控。",
+      "SIFTS 给出 UniProt 94–312 区间；具体结构残基号由双序列比对 + WT 熔断确认，未把区间当作逐残基编号。"
+    ]
+  },
   "md_decision": {
     "mode": "relax",
     "recommended": false,
@@ -659,8 +684,8 @@
   },
   "provenance": {
     "tool_version": "0.2.0",
-    "started_at": "2026-12-26T18:29:24+00:00",
-    "duration_seconds": 24.692,
+    "started_at": "2026-12-27T04:30:42+00:00",
+    "duration_seconds": 33.724,
     "python": "3.13.2",
     "platform": "Windows",
     "libraries": {
@@ -679,6 +704,7 @@
         0.65
       ],
       "weights_yaml": "configs\\calibrated_weights.yaml",
+      "pdb_id": "2OCJ",
       "calibrated_scorer_loaded": false,
       "thresholds_path": null,
       "thresholds": {
@@ -739,7 +765,32 @@
         393
       ],
       "tool_used": "AlphaFold Monomer v2.0 pipeline",
-      "retrieved_at": "2026-12-26T18:29:24+00:00"
+      "retrieved_at": "2026-12-27T04:30:43+00:00"
+    },
+    "pdb_crosscheck": {
+      "pdb_id": "2OCJ",
+      "title": "Human p53 core domain in the absence of DNA",
+      "method": "X-ray",
+      "resolution_angstrom": 2.05,
+      "revision_date": "2023-08-30",
+      "source_url": "https://www.rcsb.org/structure/2OCJ",
+      "structure_path": "demo_outputs\\tp53_r175h\\structures\\pdb\\PDB-2OCJ-rev1.4.cif",
+      "chain_id": "A",
+      "mapped_res_seq": 175,
+      "mapped_insertion_code": "",
+      "source_uniprot_pos": 175,
+      "wt_aa_in_structure": "R",
+      "alignment_identity": 1.0,
+      "alignment_coverage": 0.4936,
+      "sifts_uniprot_start": 94,
+      "sifts_uniprot_end": 312,
+      "sifts_chain_identity": 1.0,
+      "sifts_coverage": 0.557,
+      "sifts_url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/2ocj",
+      "notes": [
+        "可选实验结构交叉校验：主结构、pLDDT/PAE 与评分仍来自 AlphaFold DB；PDB 不参与 pLDDT 门控。",
+        "SIFTS 给出 UniProt 94–312 区间；具体结构残基号由双序列比对 + WT 熔断确认，未把区间当作逐残基编号。"
+      ]
     },
     "mutagenesis": {
       "method": "PDBFixer template mutation + hydrogen placement + restrained OpenMM local minimization",
