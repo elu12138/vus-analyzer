@@ -1,0 +1,22 @@
+.venv/
+.tmp/
+.pip-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Downloaded data and cache can be large; curated demo outputs are kept explicitly.
+data/cache/
+data/structures/
+data/md_runs/
+data/clinvar/
+data/benchmark/
+data/reports/
+data/web/
+acl-recovery/
+

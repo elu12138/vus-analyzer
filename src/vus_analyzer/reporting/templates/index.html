@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VUS Structural Evidence Workbench</title>
+  <style>
+    :root {
+      --bg: #eef3f6; --surface: #ffffff; --surface-soft: #f6fafc; --ink: #0f2433;
+      --muted: #607282; --line: #d6e2e9; --navy: #0b2c44; --navy-2: #10475c;
+      --teal: #0c8395; --cyan: #8ee7f0; --amber: #b6690b; --amber-soft: #fff6e4;
+      --red: #b42318; --red-soft: #fef2f2; --green: #07754b; --green-soft: #ecfdf3;
+      --purple: #7c3aed; --shadow: 0 18px 45px rgba(10, 40, 60, .1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink);
+      background:
+        radial-gradient(circle at 5% 0%, rgba(13, 131, 149, .16), transparent 27rem),
+        radial-gradient(circle at 97% 4%, rgba(50, 104, 214, .11), transparent 25rem),
+        var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    code, .mono { font-family: "Cascadia Code", Consolas, monospace; }
+    a { color: #0a6980; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 760; letter-spacing: -.02em; }
+    .brand-mark { width: 35px; height: 35px; border-radius: 11px; background: linear-gradient(135deg, #0b2c44, #0e8294); display: grid; place-items: center; color: #b2edf4; font-size: 16px; box-shadow: 0 5px 14px rgba(11,44,68,.22); }
+    .top-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: #e4eff4; color: #315469; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tag.amber { background: #fef0c7; color: #7a4b05; }
+    .tag.red { background: #fee4e2; color: #912018; }
+    .tag.green { background: #d1fadf; color: #085d3a; }
+    .tag.teal { background: #ccf1f7; color: #0b5567; }
+    .tag.white { background: rgba(255,255,255,.12); color: #e7fbff; border: 1px solid rgba(255,255,255,.23); }
+    .hero { background: linear-gradient(130deg, #0a2940 0%, #103f56 55%, #0c6274 100%); border-radius: 25px; color: #f4fbff; padding: 44px 42px 40px; box-shadow: 0 26px 65px rgba(6,40,60,.28); position: relative; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; width: 500px; height: 500px; border-radius: 50%; right: -190px; top: -260px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 0 0 52px rgba(255,255,255,.03), 0 0 0 108px rgba(255,255,255,.02); }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 34px; align-items: start; }
+    .eyebrow { color: #9edbe6; font-size: 11.5px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
+    .hero h1 { margin: 9px 0 12px; font-size: clamp(29px, 4.3vw, 48px); line-height: 1.15; letter-spacing: -.045em; font-weight: 770; }
+    .hero p { margin: 0; color: #c7e2ea; font-size: 15px; max-width: 630px; }
+    .hero .accent { color: #9be9f2; }
+    .hero-foot { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .search-card { background: rgba(255,255,255,.965); color: var(--ink); border: 1px solid rgba(255,255,255,.7); border-radius: 18px; padding: 19px; box-shadow: 0 20px 40px rgba(3,30,47,.26); }
+    .search-card h2 { margin: 0 0 3px; font-size: 17px; letter-spacing: -.02em; }
+    .search-card .hint { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-input { flex: 1; min-width: 0; border: 1px solid #bfd3df; border-radius: 10px; padding: 11px 12px; outline: none; font: inherit; font-size: 14px; color: var(--ink); background: #fff; }
+    .search-input:focus { border-color: #0b8296; box-shadow: 0 0 0 3px rgba(12,131,149,.14); }
+    .btn { border: none; border-radius: 10px; background: var(--navy); color: #fff; padding: 11px 16px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .16s ease; white-space: nowrap; }
+    .btn:hover { background: #125774; transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: wait; transform: none; }
+    .btn.primary { background: linear-gradient(135deg, #0b6f82, #0e8da2); }
+    .btn.ghost { border: 1px solid #c4d6e0; background: #fff; color: #264a61; }
+    .btn.ghost:hover { background: #f4f9fb; }
+    .examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 13px; align-items: center; }
+    .examples span { font-size: 11px; color: var(--muted); }
+    .example { border: 1px solid #d2e1e9; background: #f8fbfc; color: #31566e; border-radius: 7px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: "Cascadia Code", Consolas, monospace; }
+    .example:hover { border-color: #75b4c3; background: #effafc; }
+    .mode-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    select { border: 1px solid #c8d9e3; border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 12px; color: #315269; background: #fff; }
+    .ns-wrap { display: none; align-items: center; gap: 5px; }
+    .ns-wrap.show { display: inline-flex; }
+    .ns-wrap input { width: 70px; border: 1px solid #c8d9e3; border-radius: 8px; padding: 6px 7px; font: inherit; font-size: 12px; }
+    .form-note { margin: 11px 0 0; color: var(--muted); font-size: 11.5px; }
+    /* .hero p has higher specificity than .form-note; restore readable contrast in the white search card. */
+    .hero .search-card .form-note { color: var(--muted); font-size: 11.5px; max-width: none; margin: 11px 0 0; }
+    .job-panel { display: none; margin-top: 16px; border-top: 1px solid #e2ebf0; padding-top: 13px; }
+    .job-panel.show { display: block; }
+    .job-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .job-title { font-size: 13px; font-weight: 750; }
+    .job-stage { font-size: 12px; color: #3b5b70; margin-top: 3px; }
+    .spinner { width: 15px; height: 15px; border: 2px solid #d7e6ed; border-top-color: #0e8294; border-radius: 50%; animation: spin .9s linear infinite; flex: 0 0 auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress { height: 6px; background: #e6f0f4; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .progress > i { display: block; height: 100%; width: 8%; background: linear-gradient(90deg, #0e8294, #68cee0); border-radius: inherit; transition: width .4s ease; }
+    .job-error { margin-top: 8px; border-radius: 10px; padding: 9px 11px; background: var(--red-soft); color: #85231b; border: 1px solid #f2c6c2; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .result-panel { display: none; margin-top: 18px; }
+    .result-panel.show { display: block; }
+    .result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .result-title { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+    .result-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .metric { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 13px 13px 11px; }
+    .metric .label { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 750; }
+    .metric .value { margin-top: 4px; font-weight: 780; font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
+    .metric .value small { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+    .metric .sub { margin-top: 2px; font-size: 11px; color: var(--muted); }
+    .metric.warn { background: var(--amber-soft); border-color: #f0d49d; }
+    .metric.bad .value { color: var(--red); }
+    .result-columns { display: grid; grid-template-columns: 1.05fr .95fr; gap: 14px; margin-top: 14px; }
+    .mini-card { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 16px; }
+    .mini-card h3 { margin: 0 0 7px; font-size: 14px; letter-spacing: -.01em; }
+    .evidence { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+    .evidence li { position: relative; padding: 7px 9px 7px 23px; background: var(--surface-soft); border: 1px solid #e8eff3; border-radius: 8px; font-size: 12px; }
+    .evidence li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); position: absolute; left: 10px; top: 13px; }
+    .gate { border-radius: 11px; padding: 11px 12px; margin-bottom: 9px; border: 1px solid var(--line); font-size: 12px; }
+    .gate.pass { background: #effbf7; border-color: #b8e7d1; color: #075f40; }
+    .gate.hold { background: var(--amber-soft); border-color: #f0d49d; color: #744b0b; }
+    .score-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .score-num { font-size: 30px; font-weight: 790; letter-spacing: -.04em; color: #0e5d70; line-height: 1.1; }
+    .warnings { margin-top: 10px; padding: 9px 11px; border-radius: 9px; background: #f8fafb; font-size: 11.5px; color: #536c7e; }
+    .warnings ul { margin: 5px 0 0; padding-left: 18px; }
+    .section { margin-top: 38px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 15px; }
+    .section h2 { margin: 0; font-size: 24px; letter-spacing: -.035em; }
+    .section .lead { color: var(--muted); margin: 4px 0 0; font-size: 13.5px; }
+    .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; counter-reset: step; }
+    .step { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 13px 14px; box-shadow: 0 8px 24px rgba(12,45,68,.045); overflow: hidden; }
+    .step::before { counter-increment: step; content: counter(step, decimal-leading-zero); display: block; color: #0b8296; font-size: 11px; font-weight: 760; letter-spacing: .1em; margin-bottom: 9px; }
+    .step h3 { margin: 0 0 5px; font-size: 13.5px; letter-spacing: -.012em; }
+    .step p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+    .step::after { content: ""; position: absolute; right: -28px; top: -28px; width: 68px; height: 68px; border-radius: 50%; background: rgba(12,131,149,.06); }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .feature { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .feature-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #e5f5f8; color: #0c788b; font-weight: 800; font-size: 14px; margin-bottom: 10px; }
+    .feature h3 { margin: 0 0 5px; font-size: 15px; letter-spacing: -.015em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 12.5px; }
+    .safeguards { background: linear-gradient(135deg, #102f45, #0d4457); border-radius: 20px; padding: 27px 28px; color: #eaf9fc; }
+    .safeguards .section-head { margin-bottom: 16px; }
+    .safeguards h2 { color: #fff; }
+    .safeguards .lead { color: #b9dce6; }
+    .guard-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .guard-list li { padding: 11px 13px 11px 37px; border-radius: 11px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.055); position: relative; font-size: 12.5px; color: #dcf3f9; }
+    .guard-list li::before { content: "✓"; position: absolute; left: 13px; top: 10px; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: #8ce5d4; color: #0d3e3e; font-size: 11px; font-weight: 800; }
+    .guard-list li b { color: #fff; }
+    .usage { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    pre { margin: 8px 0 0; background: #0b2539; color: #d7f0f7; border-radius: 11px; padding: 13px 14px; overflow-x: auto; font-size: 12px; line-height: 1.65; }
+    .usage p { margin: 0; color: var(--muted); font-size: 12.5px; }
+    .footer { margin-top: 32px; padding: 19px 0 36px; border-top: 1px solid #d5e1e7; color: var(--muted); font-size: 11.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 22px; }
+      .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .result-columns { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .wrap { padding: 0 14px; }
+      .hero { padding: 26px 18px 22px; border-radius: 18px; }
+      .search-row { flex-direction: column; }
+      .steps, .feature-grid, .guard-list, .usage { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+      .top-meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">V</span><span>VUS Structural Evidence Workbench</span></div>
+      <div class="top-meta">
+        <span class="tag amber">仅供科研 · 非临床诊断</span>
+        <span>v{{ version }}</span>
+        <span>Research prototype</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Retrieve · Normalize · Map · Model · Gate · Report</div>
+          <h1>把一个 VUS，<br /><span class="accent">变成可追溯的结构证据链。</span></h1>
+          <p>不是“能跑通的脚本”，而是对静默错误有防线的科研工作台：跨库标准化、序列–结构校准、真实突变体局部弛豫、pLDDT 门控评分、可解释贡献与离线 3D 报告。</p>
+          <div class="hero-foot">
+            <span class="tag white">WT 残基熔断</span>
+            <span class="tag white">拒绝静默回退 WT</span>
+            <span class="tag white">离线 3Dmol 报告</span>
+            <span class="tag white">置信度不足不出分</span>
+          </div>
+          <div style="margin-top:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;color:#c7e2ea;font-size:12px;line-height:1.65;">
+            <strong style="color:#fff;">分析前请知悉：</strong>输出是研究用结构扰动线索，不是临床致病概率，也不自动给出 ACMG/AMP 分类。ΔΔG 未启用时显示 N/A，而不是 0。pLDDT 低或几何未弛豫时，系统会拒绝输出概率分数。
+          </div>
+        </div>
+        <div>
+          <form class="search-card" id="analysis-form" autocomplete="off">
+            <h2>开始一次可追溯分析</h2>
+            <div class="hint">支持 “GENE 蛋白突变”、MANE 转录本 c.HGVS 或 rsID</div>
+            <div class="search-row">
+              <input class="search-input" id="variant-input" name="variant" type="text" placeholder="例如 TP53 R175H" list="variant-examples" required maxlength="240" aria-label="VUS 输入" />
+              <datalist id="variant-examples">
+                {% for e in examples %}<option value="{{ e }}"></option>{% endfor %}
+              </datalist>
+              <button class="btn primary" id="submit-btn" type="submit">开始分析 →</button>
+            </div>
+            <div class="examples">
+              <span>试试：</span>
+              {% for e in examples %}<button type="button" class="example" data-example="{{ e }}">{{ e }}</button>{% endfor %}
+            </div>
+            <div class="mode-row">
+              <label for="mode-select"><strong>计算模式</strong></label>
+              <select id="mode-select" name="md_mode">
+                <option value="relax" selected>relax · 局部约束最小化（推荐）</option>
+                <option value="none">none · 未弛豫快速模板（不出校准分）</option>
+                <option value="auto">auto · 局部最小化 + 灰区 MD 漏斗</option>
+                <option value="full">full · 强制 Tier 2 显式溶剂 MD</option>
+              </select>
+              <span class="ns-wrap" id="ns-wrap">生产时长 <input type="number" id="prod-ns" name="prod_ns" value="5" min="0.001" max="1000" step="0.001" /> ns</span>
+            </div>
+            <p class="form-note" id="mode-note">relax 在本机生成真实突变体并做 8 Å 局部约束最小化；同一输入可复现。full/auto 的 Tier 2 显式溶剂 MD 在 CPU 上可能需要很长时间，请谨慎使用。</p>
+            <div class="job-panel" id="job-panel" aria-live="polite">
+              <div class="job-top">
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  <div class="spinner" id="spinner"></div>
+                  <div><div class="job-title" id="job-title">正在分析…</div><div class="job-stage" id="job-stage">初始化分析任务</div></div>
+                </div>
+                <span class="tag" id="job-tag">工作中</span>
+              </div>
+              <div class="progress"><i id="progress-bar"></i></div>
+              <div class="job-error hidden" id="job-error"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-panel" id="result-panel" aria-live="polite">
+      <div class="search-card" style="padding:21px;">
+        <div class="result-head">
+          <div>
+            <div class="eyebrow" style="color:#0b7d90;">Result · 结构证据结果</div>
+            <h2 class="result-title" id="result-title">—</h2>
+            <div class="result-sub" id="result-sub">—</div>
+          </div>
+          <div class="result-actions">
+            <a class="btn" id="open-report" href="#" target="_blank" rel="noopener">打开交互式 3D 报告 ↗</a>
+            <a class="btn ghost" id="download-summary" href="#">下载 JSON 摘要</a>
+          </div>
+        </div>
+        <div class="metric-grid" id="metric-grid"></div>
+        <div class="result-columns">
+          <div class="mini-card">
+            <h3>证据标签与门控</h3>
+            <div id="gate-box"></div>
+            <ul class="evidence" id="evidence-list"></ul>
+            <div class="warnings hidden" id="warning-box"></div>
+          </div>
+          <div class="mini-card">
+            <h3>如何解读这份结果</h3>
+            <div class="gate hold" style="margin-bottom:10px;"><strong>先问：位点可映射吗？几何可信吗？</strong><br />WT 熔断校验和实际突变体残基校验通过后，结构数字才可进入解读。</div>
+            <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.7;">报告将列出：ClinVar 分类与复核星级、gnomAD / AlphaMissense / REVEL 参考、功能区域重叠、空间位阻原子对、氢键丢失/新增、PAE 远端接触线索、模型与阈值血缘。pLDDT 低、几何未弛豫或结构来源缺少置信度时，不输出模型风险分数。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><h2>一条从输入到证据的闭环</h2><p class="lead">每一步都有强类型契约、可审计产物和失败语义；不是把字典传来传去。</p></div>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>标准化</h3><p>基因+蛋白突变、c.HGVS 或 rsID → UniProt canonical。多重 isoform/多等位歧义时拒绝静默取第一条。</p></div>
+        <div class="step"><h3>跨库注释</h3><p>UniProt、ClinVar E-utilities、MyVariant、Ensembl VEP；SQLite 缓存、限速、有限指数退避。</p></div>
+        <div class="step"><h3>精准映射</h3><p>全局双序列比对 + 结构编号映射；野生型残基熔断，缺环直接中止，不用输入编号硬索引。</p></div>
+        <div class="step"><h3>真实突变体</h3><p>PDBFixer 模板突变、补全/加氢，再以 AMBER14/OBC2 对 8 Å 局部侧链约束最小化；校验实际突变残基。</p></div>
+        <div class="step"><h3>门控与证据</h3><p>pLDDT、RSA、位阻、供体-H-受体氢键、盐桥、WT 基线对照与 PAE 线索；Calibrated score 带可解释贡献。</p></div>
+        <div class="step"><h3>可追溯报告</h3><p>单文件离线 HTML + 内嵌 3Dmol 视图 + JSON 摘要 + 参数/版本血缘 + 失败降级说明。</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><h2>为科研可信度加的防线</h2><p class="lead">发现的设计缺陷不藏在脚注里：它们被固化为代码、校验和报告中的显式提示。</p></div>
+      </div>
+      <div class="feature-grid">
+        <div class="feature"><div class="feature-icon">⌁</div><h3>真实突变体，不冒充</h3><p>未做侧链重建就计算“突变位阻/氢键”会悄悄拿 WT 坐标充当突变体。本平台强制真实突变坐标与残基名复核；缺依赖直接报错，不静默回退。</p></div>
+        <div class="feature"><div class="feature-icon">◈</div><h3>编号及 isoform 熔断</h3><p>“编号相同”不等于“残基相同”。映射后比较 WT 氨基酸；不符或落到缺口立即中止，并保留比对覆盖度、一致度与映射方法。</p></div>
+        <div class="feature"><div class="feature-icon">◐</div><h3>pLDDT 置信度门控</h3><p>pLDDT &lt; 50 或缺失时不输出风险分数；报告保留原始特征但提示应转向保守性、线性基序/PTM。未弛豫快速模式同样不出分。</p></div>
+        <div class="feature"><div class="feature-icon">✕</div><h3>不静默猜 rsID</h3><p>实测 rs28934578 在 MyVariant 可返回多个等位/蛋白变化。平台检测到多个 canonical 候选时抛出歧义错误，而不是取 hits[0]。</p></div>
+        <div class="feature"><div class="feature-icon">≋</div><h3>位阻基线与共价排除</h3><p>比较 WT/Mut 位阻，排除相邻肽键骨架和二硫键；避免把正常原子间距当冲突。位阻明细记录坐标与重叠。</p></div>
+        <div class="feature"><div class="feature-icon">◎</div><h3>离线 3D 与可复现</h3><p>3Dmol.js 内嵌或随包资源，无 CDN 依赖；模型/数据库版本与阈值进入血缘。加氢与最小化固定种子，单线程消除运行间几何漂移。</p></div>
+      </div>
+    </section>
+
+    <section class="section safeguards">
+      <div class="section-head">
+        <div><h2>把“不能说的结论”明确说出来</h2><p class="lead">科研工具的价值不止是给出数字，还包括在证据不足时拒绝过度解读。</p></div>
+      </div>
+      <ul class="guard-list">
+        <li><b>非临床诊断：</b>不自动给 ACMG/AMP 分类，不把研究用结构扰动分数当作经独立验证的致病概率。</li>
+        <li><b>N/A ≠ 0：</b>ΔΔG 未启用、gnomAD 无记录、ClinVar 无记录、无 PAE 都会明确标为未获取/不适用，不能当作良性证据。</li>
+        <li><b>静态 ≠ 动态：</b>OBC2 局部最小化不是显式溶剂 MD，更不是折叠自由能。Tier 2 MD 是探索性单重复，不能代替实验。</li>
+        <li><b>模型 ≠ 真实：</b>AlphaFold 是计算预测；突变体建模、质子化与氢位置均为模型假设；熔断只保证“映射到正确残基”，不保证“模型正确”。</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><h2>同一平台的两种入口</h2><p class="lead">网页用于演示和探索；CLI 用于可脚本化、可批量、可复现的科研工作流。</p></div>
+      </div>
+      <div class="usage">
+        <div><p><strong>命令行 · 单变异</strong>（在携带 configs/ 与数据的项目根目录运行）</p><pre>vus-analyze analyze TP53 R175H --md-mode relax
+vus-analyze analyze --hgvs "NM_000546.6:c.524G>A" --no-html
+vus-analyze analyze TP53 R175H --md-mode none   # 仅快速诊断，不出校准分</pre></div>
+        <div><p><strong>命令行 · 从批量到校准</strong>（ΔΔG / 外部 MD 是可插拔，不是伪造的默认值）</p><pre>vus-analyze batch data/benchmark/clinvar_missense_bench.csv \
+  --out data/benchmark/features_matrix.csv --md-mode relax
+python scripts/calibrate_weights.py --features data/benchmark/features_matrix.csv \
+  --out-yaml configs/calibrated_weights.yaml</pre></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><strong style="color:#29495f;">VUS Structural Evidence Workbench v{{ version }}</strong> · Research use only · Not for clinical diagnosis, treatment or reproductive decisions.</span>
+      <span>FastAPI + local SQLite cache + OpenMM · 无外部前端依赖</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const form = document.getElementById("analysis-form");
+      const variantInput = document.getElementById("variant-input");
+      const submitBtn = document.getElementById("submit-btn");
+      const panel = document.getElementById("job-panel");
+      const stageEl = document.getElementById("job-stage");
+      const titleEl = document.getElementById("job-title");
+      const tagEl = document.getElementById("job-tag");
+      const spinner = document.getElementById("spinner");
+      const bar = document.getElementById("progress-bar");
+      const errorEl = document.getElementById("job-error");
+      const resultPanel = document.getElementById("result-panel");
+      const modeSelect = document.getElementById("mode-select");
+      const nsWrap = document.getElementById("ns-wrap");
+      const prodInput = document.getElementById("prod-ns");
+      const modeNote = document.getElementById("mode-note");
+      let pollTimer = null;
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+          return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+        });
+      }
+      function showError(message) {
+        errorEl.textContent = message || "分析失败";
+        errorEl.classList.remove("hidden");
+      }
+      function setBusy(busy) {
+        submitBtn.disabled = busy;
+        submitBtn.textContent = busy ? "分析中…" : "开始分析 →";
+      }
+      function fmt(value, digits, suffix) {
+        if (value === null || value === undefined) return "N/A";
+        const number = Number(value);
+        return (Number.isFinite(number) ? number.toFixed(digits) : String(value)) + (suffix || "");
+      }
+      function progressWidth(stage) {
+        const m = /^\[(\d)\/6\]/.exec(stage || "");
+        return m ? Math.max(12, parseInt(m[1], 10) * 16) : 8;
+      }
+      function setModeNote() {
+        nsWrap.classList.toggle("show", modeSelect.value === "auto" || modeSelect.value === "full");
+        const notes = {
+          relax: "relax 在本机生成真实突变体并做 8 Å 局部约束最小化；同一输入可复现。",
+          none: "none 仅用未弛豫突变体模板做快速诊断；位阻/氢键可能失真，系统会拒绝输出校准概率。",
+          auto: "auto 先做局部最小化；若校准分数落入灰区或无权重时氢键损失≥2，则请求 Tier 2 MD。CPU 上可能耗时很长。",
+          full: "full 强制 WT/Mut 显式溶剂短时 MD（非临床、探索性）。在 CPU 上 5 ns 可能需要极长时间，建议先核对硬件与耗时预期。"
+        };
+        modeNote.textContent = notes[modeSelect.value] || notes.relax;
+      }
+      modeSelect.addEventListener("change", setModeNote);
+      setModeNote();
+      document.querySelectorAll(".example").forEach(function (button) {
+        button.addEventListener("click", function () {
+          variantInput.value = button.getAttribute("data-example");
+          variantInput.focus();
+        });
+      });
+
+      function renderResult(job) {
+        const r = job.result;
+        resultPanel.classList.add("show");
+        document.getElementById("result-title").textContent = r.variant_label;
+        document.getElementById("result-sub").textContent =
+          [r.protein_name, "UniProt " + r.uniprot_id, r.mapped, r.structure_source + (r.structure_version ? " · " + r.structure_version : ""), "ClinVar: " + (r.clinvar_significance || "无精确记录")].join("  ·  ");
+        document.getElementById("open-report").href = r.report_url;
+        document.getElementById("download-summary").href = r.summary_url;
+        const gateOk = r.confidence_available && !r.low_confidence_flag;
+        const metrics = [
+          {label:"pLDDT", value: r.plddt_target === null ? "N/A" : fmt(r.plddt_target,1), sub: r.plddt_local_mean === null ? "无 pLDDT" : "5 Å 邻域 " + fmt(r.plddt_local_mean,1), cls: gateOk ? "" : "warn"},
+          {label:"RSA", value: fmt(r.rsa,2), sub: r.rsa_class || "N/A", cls:""},
+          {label:"位阻冲突", value: r.clash_count + " 对", sub: "WT " + r.wt_clash_count + " 对 · Δ " + (r.clash_delta >= 0 ? "+" : "") + r.clash_delta, cls: (gateOk && r.clash_count > 0) ? "bad" : ""},
+          {label:"氢键变化", value: (r.hbond_delta >= 0 ? "+" : "") + r.hbond_delta + " 条", sub: r.hbond_wt_count + " → " + r.hbond_mut_count + " · " + (r.hbond_method.indexOf("proxy") >= 0 ? "极性接触代理" : "显式氢几何"), cls: (gateOk && r.hbond_delta < 0) ? "bad" : ""},
+          {label:"局部几何", value: r.geometry_relaxed ? "已弛豫" : "未弛豫", sub: r.ddg_kcal_mol === null ? "ΔΔG N/A" : "ΔΔG " + fmt(r.ddg_kcal_mol,2) + " kcal/mol", cls: r.geometry_relaxed ? "" : "warn"}
+        ];
+        document.getElementById("metric-grid").innerHTML = metrics.map(function (m) {
+          return '<div class="metric ' + m.cls + '"><div class="label">' + escapeHtml(m.label) + '</div><div class="value">' + escapeHtml(m.value) + '</div><div class="sub">' + escapeHtml(m.sub) + '</div></div>';
+        }).join("");
+        const score = r.score;
+        let gateHtml = "";
+        if (score && score.gate_passed) {
+          gateHtml += '<div class="gate pass"><div class="score-line"><span class="score-num">' + fmt(score.structural_risk_score,3) + '</span><span><strong>研究用结构扰动分数</strong> · 阈值 ' + fmt(score.threshold,3) + '</span></div><div>' + escapeHtml(score.risk_tier) + '</div></div>';
+        } else if (score) {
+          gateHtml += '<div class="gate hold"><strong>概率已保留为空 · 门控未通过</strong><br />' + escapeHtml(score.gate_reason) + '</div>';
+        } else {
+          gateHtml += '<div class="gate hold"><strong>未加载校准权重</strong><br />当前只展示原始特征和规则标签，不输出风险概率。请先完成基准特征提取与校准，或指定 --weights。</div>';
+        }
+        document.getElementById("gate-box").innerHTML = gateHtml;
+        const tags = r.evidence_tags || [];
+        document.getElementById("evidence-list").innerHTML = tags.length
+          ? tags.map(function (t) { return "<li>" + escapeHtml(t) + "</li>"; }).join("")
+          : "<li>没有额外证据标签。</li>";
+        const warnBox = document.getElementById("warning-box");
+        const warnings = job.warnings || [];
+        if (warnings.length) {
+          warnBox.innerHTML = "<strong>运行提示</strong><ul>" + warnings.map(function (w) { return "<li>" + escapeHtml(w) + "</li>"; }).join("") + "</ul>";
+          warnBox.classList.remove("hidden");
+        } else {
+          warnBox.classList.add("hidden");
+        }
+        document.getElementById("result-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function poll(jobId) {
+        fetch("/api/jobs/" + jobId).then(function (response) {
+          if (!response.ok) throw new Error("查询任务失败（HTTP " + response.status + "）");
+          return response.json();
+        }).then(function (job) {
+          stageEl.textContent = job.stage || job.status;
+          bar.style.width = progressWidth(job.stage) + "%";
+          if (job.status === "done") {
+            clearInterval(pollTimer);
+            spinner.classList.add("hidden");
+            tagEl.textContent = "完成"; tagEl.className = "tag green";
+            titleEl.textContent = job.variant + " · 分析完成";
+            bar.style.width = "100%";
+            setBusy(false);
+            renderResult(job);
+          } else if (job.status === "error") {
+            clearInterval(pollTimer);
+            spinner.classList.add("hidden");
+            tagEl.textContent = "中止"; tagEl.className = "tag red";
+            titleEl.textContent = job.variant + " · 未能完成";
+            setBusy(false);
+            showError(job.error || "分析中止");
+          }
+        }).catch(function (err) {
+          clearInterval(pollTimer);
+          spinner.classList.add("hidden");
+          tagEl.textContent = "轮询失败"; tagEl.className = "tag red";
+          setBusy(false);
+          showError("无法获取任务状态：" + err.message);
+        });
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const variant = variantInput.value.trim();
+        if (!variant) { variantInput.focus(); return; }
+        if (pollTimer) clearInterval(pollTimer);
+        resultPanel.classList.remove("show");
+        errorEl.classList.add("hidden");
+        spinner.classList.remove("hidden");
+        panel.classList.add("show");
+        tagEl.textContent = "工作中"; tagEl.className = "tag";
+        titleEl.textContent = variant + " · 正在分析…";
+        stageEl.textContent = "提交任务";
+        bar.style.width = "8%";
+        setBusy(true);
+        const data = new FormData();
+        data.append("variant", variant);
+        data.append("md_mode", modeSelect.value);
+        data.append("prod_ns", prodInput.value || "5");
+        fetch("/api/analyze", { method: "POST", body: data }).then(function (response) {
+          return response.json().then(function (body) { return { ok: response.ok, status: response.status, body: body }; });
+        }).then(function (result) {
+          if (!result.ok) throw new Error(result.body.detail || ("提交失败 HTTP " + result.status));
+          stageEl.textContent = "任务已接受，等待后台计算";
+          pollTimer = setInterval(function () { poll(result.body.job_id); }, 1200);
+          poll(result.body.job_id);
+        }).catch(function (err) {
+          spinner.classList.add("hidden");
+          tagEl.textContent = "提交失败"; tagEl.className = "tag red";
+          setBusy(false);
+          showError(err.message);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+✓ [1/2] TP53 p.Arg175His 
+! [2/2] TP53 p.Pro99His skip VariantResolutionError: 野生型不一致：输入为 
+P99，而 UniProt canonical 序列第 99 位是 S。请核对转录本/isoform 编号，或改用 
+UniProt canonical 的蛋白编号。
+批量完成：成功 1 条，跳过 1 条，共 2 条
+特征矩阵：demo_outputs\batch_demo\features_matrix.csv
+错误明细：demo_outputs\batch_demo\features_matrix_errors.csv

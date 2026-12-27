@@ -1,0 +1,73 @@
+{
+  "method": "short_explicit_solvent_md (AMBER14/TIP3P, OpenMM; exploratory)",
+  "simulation_ns": 0.0005,
+  "local_rmsd_wt_nm": 0.00423,
+  "local_rmsd_mut_nm": 0.00405,
+  "wt_mean_hbonds": 5.5,
+  "mut_mean_hbonds": 0.4,
+  "wt_hbond_occupancy": 0.9167,
+  "mut_hbond_occupancy": 0.4,
+  "replicates": 1,
+  "notes": [
+    "单次探索性短时 MD，≠平衡采样，不能作为临床或功能结论。",
+    "局部 RMSD/RMSF 在距目标 CA 5 Å 内的蛋白 Cα 集合上计算（以首帧局部 Cα 叠合）。",
+    "动态氢键为目标准残基关联的供体-H-受体几何计数：D–A≤3.5 Å、角≥120°。",
+    "Occupancy 为该轨迹中至少出现过一次的目标关联氢键对的平均帧占比。",
+    "WT 与突变体系统分别溶剂化并独立构建；轨迹长度与平衡有限。"
+  ],
+  "raw_metrics": {
+    "wt": {
+      "n_frames": 10,
+      "local_ca_count": 3,
+      "local_rmsd_nm": [
+        0.0002,
+        0.0038,
+        0.0053,
+        0.0002,
+        0.0017,
+        0.0054,
+        0.0053,
+        0.0055,
+        0.0051,
+        0.0098
+      ],
+      "local_rmsd_mean_nm": 0.00423,
+      "local_rmsd_max_nm": 0.00982,
+      "local_rmsf_mean_nm": 0.73374,
+      "local_rmsf_max_nm": 1.36592,
+      "mean_hbonds": 5.5,
+      "min_hbonds": 4,
+      "max_hbonds": 6,
+      "hbond_occupancy_mean": 0.9167,
+      "unique_hbond_pairs": 6,
+      "atoms_in_topology": 226002
+    },
+    "mut": {
+      "n_frames": 10,
+      "local_ca_count": 3,
+      "local_rmsd_nm": [
+        0.0,
+        0.0026,
+        0.0036,
+        0.007,
+        0.0031,
+        0.0049,
+        0.0059,
+        0.0047,
+        0.0052,
+        0.0034
+      ],
+      "local_rmsd_mean_nm": 0.00405,
+      "local_rmsd_max_nm": 0.00701,
+      "local_rmsf_mean_nm": 1.02513,
+      "local_rmsf_max_nm": 1.84255,
+      "mean_hbonds": 0.4,
+      "min_hbonds": 0,
+      "max_hbonds": 1,
+      "hbond_occupancy_mean": 0.4,
+      "unique_hbond_pairs": 1,
+      "atoms_in_topology": 225477
+    },
+    "clash_resolved_after_relax": true
+  }
+}

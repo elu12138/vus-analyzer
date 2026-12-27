@@ -1,0 +1,772 @@
+{
+  "schema_version": "0.2.0",
+  "generated_at": "2026-12-26T18:29:48+00:00",
+  "tool": {
+    "name": "vus-analyzer",
+    "version": "0.2.0"
+  },
+  "input": {
+    "gene": "TP53",
+    "wt_aa": "R",
+    "pos": 175,
+    "mut_aa": "H",
+    "transcript_id": null,
+    "rsid": null,
+    "hgvs_c": null,
+    "input_spec": "TP53 R175H"
+  },
+  "metadata": {
+    "query": {
+      "gene": "TP53",
+      "wt_aa": "R",
+      "pos": 175,
+      "mut_aa": "H",
+      "transcript_id": null,
+      "rsid": null,
+      "hgvs_c": null,
+      "input_spec": "TP53 R175H"
+    },
+    "uniprot_id": "P04637",
+    "entry_name": "P53_HUMAN",
+    "protein_name": "Cellular tumor antigen p53",
+    "canonical_seq": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD",
+    "functional_sites": [
+      {
+        "type": "Region",
+        "start": 1,
+        "end": 320,
+        "description": "Interaction with CCAR2",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 1,
+        "end": 83,
+        "description": "Interaction with HRMT1L2",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 1,
+        "end": 44,
+        "description": "Transcription activation (acidic)",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 50,
+        "end": 96,
+        "description": "Disordered",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 66,
+        "end": 110,
+        "description": "Interaction with WWOX",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 100,
+        "end": 370,
+        "description": "Interaction with HIPK1",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 100,
+        "end": 300,
+        "description": "Required for interaction with ZNF385A",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 113,
+        "end": 236,
+        "description": "Required for interaction with FBXO42",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 116,
+        "end": 292,
+        "description": "Interaction with AXIN1",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 241,
+        "end": 248,
+        "description": "Interaction with the 53BP2 SH3 domain",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 256,
+        "end": 294,
+        "description": "Interaction with E4F1",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 273,
+        "end": 280,
+        "description": "Interaction with DNA",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 282,
+        "end": 325,
+        "description": "Disordered",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 300,
+        "end": 393,
+        "description": "Interaction with CARM1",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 319,
+        "end": 360,
+        "description": "Interaction with HIPK2",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 325,
+        "end": 356,
+        "description": "Oligomerization",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 351,
+        "end": 393,
+        "description": "Disordered",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 359,
+        "end": 363,
+        "description": "Interaction with USP7",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 368,
+        "end": 387,
+        "description": "Basic (repression of DNA-binding)",
+        "ligand": null
+      },
+      {
+        "type": "Region",
+        "start": 374,
+        "end": 393,
+        "description": "Interaction with MORN3",
+        "ligand": null
+      },
+      {
+        "type": "Motif",
+        "start": 17,
+        "end": 25,
+        "description": "TADI",
+        "ligand": null
+      },
+      {
+        "type": "Motif",
+        "start": 48,
+        "end": 56,
+        "description": "TADII",
+        "ligand": null
+      },
+      {
+        "type": "Motif",
+        "start": 305,
+        "end": 321,
+        "description": "Bipartite nuclear localization signal",
+        "ligand": null
+      },
+      {
+        "type": "Motif",
+        "start": 339,
+        "end": 350,
+        "description": "Nuclear export signal",
+        "ligand": null
+      },
+      {
+        "type": "Motif",
+        "start": 370,
+        "end": 372,
+        "description": "[KR]-[STA]-K motif",
+        "ligand": null
+      },
+      {
+        "type": "Binding site",
+        "start": 176,
+        "end": 176,
+        "description": "",
+        "ligand": "Zn(2+)"
+      },
+      {
+        "type": "Binding site",
+        "start": 179,
+        "end": 179,
+        "description": "",
+        "ligand": "Zn(2+)"
+      },
+      {
+        "type": "Binding site",
+        "start": 238,
+        "end": 238,
+        "description": "",
+        "ligand": "Zn(2+)"
+      },
+      {
+        "type": "Binding site",
+        "start": 242,
+        "end": 242,
+        "description": "",
+        "ligand": "Zn(2+)"
+      },
+      {
+        "type": "Site",
+        "start": 120,
+        "end": 120,
+        "description": "Interaction with DNA",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 9,
+        "end": 9,
+        "description": "Phosphoserine; by HIPK4",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 15,
+        "end": 15,
+        "description": "Phosphoserine; by CDK5, PRPK, AMPK, NUAK1 and ATM",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 18,
+        "end": 18,
+        "description": "Phosphothreonine; by CK1, VRK1 and VRK2",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 20,
+        "end": 20,
+        "description": "Phosphoserine; by CHEK2, CK1 and PLK3",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 33,
+        "end": 33,
+        "description": "Phosphoserine; by CDK5 and CDK7",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 37,
+        "end": 37,
+        "description": "Phosphoserine; by MAPKAPK5",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 46,
+        "end": 46,
+        "description": "Phosphoserine; by CDK5, DYRK2, HIPK2 and PKC/PRKCG",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 55,
+        "end": 55,
+        "description": "Phosphothreonine; by TAF1 and GRK5",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 120,
+        "end": 120,
+        "description": "N6-acetyllysine",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 120,
+        "end": 120,
+        "description": "N6-lactoyllysine",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 139,
+        "end": 139,
+        "description": "N6-lactoyllysine",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 183,
+        "end": 183,
+        "description": "Phosphoserine; by AURKB",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 269,
+        "end": 269,
+        "description": "Phosphoserine; by AURKB",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 284,
+        "end": 284,
+        "description": "Phosphothreonine; by AURKB",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 305,
+        "end": 305,
+        "description": "N6-acetyllysine",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 315,
+        "end": 315,
+        "description": "Phosphoserine; by AURKA, CDK1 and CDK2",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 321,
+        "end": 321,
+        "description": "N6-acetyllysine",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 333,
+        "end": 333,
+        "description": "Omega-N-methylarginine; by PRMT5",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 335,
+        "end": 335,
+        "description": "Symmetric dimethylarginine; by PRMT5",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 337,
+        "end": 337,
+        "description": "Symmetric dimethylarginine; by PRMT5",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 370,
+        "end": 370,
+        "description": "N6,N6-dimethyllysine; alternate",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 370,
+        "end": 370,
+        "description": "N6-methyllysine; by SMYD2; alternate",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 372,
+        "end": 372,
+        "description": "N6-methyllysine; by SETD7",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 373,
+        "end": 373,
+        "description": "N6,N6-dimethyllysine; by EHMT1 and EHMT2; alternate",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 373,
+        "end": 373,
+        "description": "N6-acetyllysine; alternate",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 381,
+        "end": 381,
+        "description": "N6-acetyllysine",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 382,
+        "end": 382,
+        "description": "N6,N6-dimethyllysine; alternate",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 382,
+        "end": 382,
+        "description": "N6-acetyllysine; alternate",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 382,
+        "end": 382,
+        "description": "N6-methyllysine; by KMT5A; alternate",
+        "ligand": null
+      },
+      {
+        "type": "Modified residue",
+        "start": 392,
+        "end": 392,
+        "description": "Phosphoserine; by CK2, CDK2 and NUAK1",
+        "ligand": null
+      }
+    ],
+    "clinvar_significance": "Pathogenic",
+    "clinvar_review_status": "reviewed by expert panel",
+    "clinvar_review_stars": 3,
+    "clinvar_last_evaluated": "2024/09/06 00:00",
+    "clinvar_variation_id": "12374",
+    "clinvar_accession": "VCV000012374.89",
+    "clinvar_conflicts": false,
+    "clinvar_conditions": [
+      "Li-Fraumeni syndrome"
+    ],
+    "clinvar_rcv_accessions": [
+      "RCV000239398",
+      "RCV001255668",
+      "RCV001270269",
+      "RCV000213054",
+      "RCV000204931",
+      "RCV000131301",
+      "RCV000013173",
+      "RCV000421746",
+      "RCV000785352",
+      "RCV001270268",
+      "RCV001527463",
+      "RCV002476956",
+      "RCV006253501",
+      "RCV006253502",
+      "RCV006253503",
+      "RCV006253504",
+      "RCV006253505",
+      "RCV006253506",
+      "RCV003162247",
+      "RCV003466854",
+      "RCV004797760"
+    ],
+    "clinvar_related_pmids": [
+      "42264930",
+      "42258614",
+      "37185778",
+      "37030635",
+      "36988593",
+      "35802134",
+      "35101336",
+      "34796414",
+      "34709361",
+      "34439241"
+    ],
+    "clinvar_record_url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/12374/",
+    "gnomad_af": 3.97969e-06,
+    "gnomad_popmax_af": null,
+    "gnomad_source": "MyVariant gnomAD exomes",
+    "alphamissense_score": 0.9857,
+    "alphamissense_class": "P",
+    "revel_score": 0.922,
+    "rsid": null,
+    "hgvs_c": "NM_000546.6:c.524G>A",
+    "hgvs_p": "p.Arg175His",
+    "genomic_hg38": "chr17:g.7675088C>T",
+    "transcript_id": null,
+    "uniprot_entry_version": 316,
+    "uniprot_annotation_date": "2026-11-04",
+    "source_urls": {
+      "uniprot": "https://www.uniprot.org/uniprotkb/P04637/entry",
+      "myvariant": "https://myvariant.info/",
+      "alphafold": "https://alphafold.ebi.ac.uk/entry/P04637",
+      "clinvar": "https://www.ncbi.nlm.nih.gov/clinvar/variation/12374/"
+    },
+    "retrieval_warnings": [
+      "AlphaMissense/REVEL 字段若为多转录本数组，平台取最大值作外部参考；它不参与 pLDDT 门控、结构评分或 ACMG 自动判定。"
+    ],
+    "retrieved_at": "2026-12-26T18:29:24+00:00"
+  },
+  "mapped": {
+    "source": "AlphaFoldDB",
+    "structure_path": "demo_outputs\\tp53_r175h\\structures\\alphafold\\AF-P04637-F1-model_v6.cif",
+    "pae_path": "demo_outputs\\tp53_r175h\\structures\\alphafold\\AF-P04637-F1-pae_v6.json",
+    "chain_id": "A",
+    "mapped_res_seq": 175,
+    "mapped_insertion_code": "",
+    "source_uniprot_pos": 175,
+    "wt_aa_in_canonical": "R",
+    "wt_aa_in_structure": "R",
+    "alignment_identity": 1.0,
+    "alignment_coverage": 1.0,
+    "mapping_method": "global_pairwise_alignment_to_structure_coordinates",
+    "structure_version": "AF-P04637-F1 · v6",
+    "source_url": "https://alphafold.ebi.ac.uk/files/AF-P04637-F1-model_v6.cif",
+    "plddt_available": true,
+    "mapping_notes": []
+  },
+  "static_features": {
+    "plddt_target": 96.62,
+    "plddt_local_mean": 96.08,
+    "low_confidence_flag": false,
+    "confidence_available": true,
+    "rsa": 0.0316,
+    "rsa_class": "buried",
+    "clash_count": 1,
+    "wt_clash_count": 0,
+    "clash_delta": 1,
+    "max_clash_overlap": 0.4,
+    "wt_max_clash_overlap": 0.0,
+    "hbond_wt_count": 0,
+    "hbond_mut_count": 1,
+    "hbond_delta": 1,
+    "hbond_method": "donor-H-acceptor_geometry",
+    "hbond_geometry_valid": true,
+    "hbond_lost": [],
+    "hbond_gained": [
+      "HIS175:ND1 — GLN192:O (3.39 Å)"
+    ],
+    "salt_bridge_wt_count": 0,
+    "salt_bridge_mut_count": 0,
+    "salt_bridge_delta": 0,
+    "ddg_kcal_mol": null,
+    "ddg_method": null,
+    "pae_available": true,
+    "pae_interface_contact_count": 8,
+    "pae_interface_mean": 1.12,
+    "pae_interface_min": 1.0,
+    "pae_interface_max": 1.5,
+    "pae_interface_flag": true,
+    "pae_high_uncertainty_flag": false,
+    "pae_method": "AFDB PAE, symmetric mean over sequence-separated Cα contacts ≤ cutoff",
+    "evidence_tags": [
+      "突变体空间位阻冲突 1 对（WT 0 对，Δ=+1），最大范德华重叠 0.40 Å",
+      "局部氢键净增加 1 条（不等同于功能增强）",
+      "PAE 提示该位点与序列远端存在 8 个 Cα 接触（平均界面 PAE≈1.1，低不确定性；不直接证明变构/界面功能）。",
+      "目标位点位于蛋白内部包埋核心区"
+    ],
+    "clash_details": [
+      {
+        "target_atom": "CE1",
+        "target_res_name": "HIS",
+        "neighbor_res_seq": 193,
+        "neighbor_res_name": "HIS",
+        "neighbor_chain": "A",
+        "neighbor_atom": "O",
+        "distance": 2.82,
+        "overlap": 0.4,
+        "coord_target": [
+          4.144,
+          -7.749,
+          0.435
+        ],
+        "coord_neighbor": [
+          1.435,
+          -7.218,
+          1.01
+        ]
+      }
+    ],
+    "mutation_applied": true,
+    "observed_mutant_res_name": "HIS",
+    "mutagenesis_method": "PDBFixer template mutation + hydrogen placement + restrained OpenMM local minimization",
+    "geometry_relaxed": true,
+    "geometry_quality": "relaxed_local",
+    "mutant_structure_path": "demo_outputs\\tp53_r175h\\structures\\prepared\\TP53_R175H_AF_AF-P04637-F1_v6_mutant_relaxed.pdb",
+    "wt_prepared_path": "demo_outputs\\tp53_r175h\\structures\\prepared\\TP53_R175H_AF_AF-P04637-F1_v6_wt_prepared.pdb",
+    "warnings": [
+      "AlphaMissense/REVEL 字段若为多转录本数组，平台取最大值作外部参考；它不参与 pLDDT 门控、结构评分或 ACMG 自动判定。",
+      "未接入 ΔΔG 预测器：热力学稳定性为 N/A，不是 0，也不能据此判断良性。",
+      "未找到校准权重 configs\\calibrated_weights.yaml；仅输出原始特征与规则标签，未计算结构风险概率。"
+    ],
+    "extractor_version": "0.2.0",
+    "parameters": {
+      "neighbor_radius_angstrom": 5.0,
+      "clash_search_radius_angstrom": 5.0,
+      "clash_tolerance_angstrom": 0.4,
+      "hbond_distance_max_angstrom": 3.5,
+      "hbond_angle_min_deg": 120.0,
+      "plddt_low_threshold": 50.0,
+      "rsa_buried_cutoff": 0.2,
+      "rsa_algorithm": "Shrake-Rupley via Biopython (probe 1.4 Å, 100 points, Tien max ASA)",
+      "pae_contact_cutoff_angstrom": 8.0,
+      "pae_min_sequence_separation": 12,
+      "salt_bridge_cutoff_angstrom": 4.0,
+      "clash_details_truncated_to": 100,
+      "relaxation": {
+        "initial_energy_kj_mol": 79806.618,
+        "final_energy_kj_mol": -57098.393,
+        "max_iterations": 350,
+        "radius_angstrom": 8.0,
+        "restraint_k_kj_mol_nm2": 100000.0,
+        "movable_heavy_atoms": 45,
+        "movable_total_atoms": 3015,
+        "max_fixed_heavy_displacement_angstrom": 0.1436,
+        "max_movable_heavy_displacement_angstrom": 2.4331,
+        "forcefield": "amber14-all.xml + implicit/obc2.xml",
+        "energy_minimizer": "OpenMM.LocalEnergyMinimizer",
+        "simulation_context": "NoPeriodic / OBC2 implicit solvent, CPU (Threads=1 for reproducibility)"
+      }
+    }
+  },
+  "calibrated_score": null,
+  "md_decision": {
+    "mode": "relax",
+    "recommended": false,
+    "executed": false,
+    "reason": "当前模式 relax 不触发 Tier 2 显式溶剂 MD",
+    "error": null
+  },
+  "dynamic_features": null,
+  "artifacts": {
+    "report_html": "demo_outputs\\tp53_r175h\\reports\\TP53_R175H_report.html",
+    "summary_json": "demo_outputs\\tp53_r175h\\reports\\TP53_R175H_summary.json"
+  },
+  "provenance": {
+    "tool_version": "0.2.0",
+    "started_at": "2026-12-26T18:29:24+00:00",
+    "duration_seconds": 24.692,
+    "python": "3.13.2",
+    "platform": "Windows",
+    "libraries": {
+      "biopython": "1.89",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.4",
+      "requests-cache": "1.4.0",
+      "openmm": "8.6.1"
+    },
+    "options": {
+      "md_mode": "relax",
+      "prod_ns": 5.0,
+      "gray_zone": [
+        0.35,
+        0.65
+      ],
+      "weights_yaml": "configs\\calibrated_weights.yaml",
+      "calibrated_scorer_loaded": false,
+      "thresholds_path": null,
+      "thresholds": {
+        "version": 1,
+        "geometry": {
+          "neighbor_radius_angstrom": 5.0,
+          "clash_search_radius_angstrom": 5.0,
+          "clash_tolerance_angstrom": 0.4,
+          "hbond_distance_max_angstrom": 3.5,
+          "hbond_angle_min_deg": 120.0,
+          "plddt_low_threshold": 50.0,
+          "plddt_high_threshold": 70.0,
+          "rsa_buried_cutoff": 0.2,
+          "pae_contact_cutoff_angstrom": 8.0,
+          "pae_min_sequence_separation": 12,
+          "pae_interface_threshold": 15.0,
+          "pae_uncertainty_threshold": 25.0
+        },
+        "relaxation": {
+          "radius_angstrom": 8.0,
+          "max_iterations": 350,
+          "restraint_k_kj_mol_nm2": 100000.0,
+          "nonbonded_cutoff_nm": 1.2
+        },
+        "scoring": {
+          "ddg_destabilizing_kcal_mol": 1.5,
+          "gray_zone_low": 0.35,
+          "gray_zone_high": 0.65,
+          "require_relaxed_geometry": true,
+          "plddt_gate_threshold": 50.0,
+          "allowed_missing_fraction": 0.5
+        },
+        "md": {
+          "prod_ns": 5.0,
+          "solvent_padding_nm": 0.8,
+          "ionic_strength_molar": 0.15,
+          "friction_per_ps": 1.0,
+          "timestep_fs": 2.0,
+          "temperature_k": 300.0,
+          "nvt_ps": 2.0,
+          "npt_ps": 5.0,
+          "minimize_iterations": 500,
+          "trajectory_frames": 30,
+          "random_seed": 2024,
+          "threads": 8
+        }
+      }
+    },
+    "af_model": {
+      "uniprot_id": "P04637",
+      "entry_id": "AF-P04637-F1",
+      "version": "6",
+      "cif_path": "demo_outputs\\tp53_r175h\\structures\\alphafold\\AF-P04637-F1-model_v6.cif",
+      "pae_path": "demo_outputs\\tp53_r175h\\structures\\alphafold\\AF-P04637-F1-pae_v6.json",
+      "source_url": "https://alphafold.ebi.ac.uk/files/AF-P04637-F1-model_v6.cif",
+      "model_range": [
+        1,
+        393
+      ],
+      "tool_used": "AlphaFold Monomer v2.0 pipeline",
+      "retrieved_at": "2026-12-26T18:29:24+00:00"
+    },
+    "mutagenesis": {
+      "method": "PDBFixer template mutation + hydrogen placement + restrained OpenMM local minimization",
+      "geometry_quality": "relaxed_local",
+      "relaxed": true,
+      "mutant_path": "demo_outputs\\tp53_r175h\\structures\\prepared\\TP53_R175H_AF_AF-P04637-F1_v6_mutant_relaxed.pdb",
+      "wt_prepared_path": "demo_outputs\\tp53_r175h\\structures\\prepared\\TP53_R175H_AF_AF-P04637-F1_v6_wt_prepared.pdb",
+      "template_path": "demo_outputs\\tp53_r175h\\structures\\prepared\\TP53_R175H_AF_AF-P04637-F1_v6_mutant_template.pdb",
+      "relax_stats": {
+        "initial_energy_kj_mol": 79806.618,
+        "final_energy_kj_mol": -57098.393,
+        "max_iterations": 350,
+        "radius_angstrom": 8.0,
+        "restraint_k_kj_mol_nm2": 100000.0,
+        "movable_heavy_atoms": 45,
+        "movable_total_atoms": 3015,
+        "max_fixed_heavy_displacement_angstrom": 0.1436,
+        "max_movable_heavy_displacement_angstrom": 2.4331,
+        "forcefield": "amber14-all.xml + implicit/obc2.xml",
+        "energy_minimizer": "OpenMM.LocalEnergyMinimizer",
+        "simulation_context": "NoPeriodic / OBC2 implicit solvent, CPU (Threads=1 for reproducibility)"
+      }
+    },
+    "warnings": [
+      "AlphaMissense/REVEL 字段若为多转录本数组，平台取最大值作外部参考；它不参与 pLDDT 门控、结构评分或 ACMG 自动判定。",
+      "未接入 ΔΔG 预测器：热力学稳定性为 N/A，不是 0，也不能据此判断良性。",
+      "未找到校准权重 configs\\calibrated_weights.yaml；仅输出原始特征与规则标签，未计算结构风险概率。"
+    ]
+  }
+}

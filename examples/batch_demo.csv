@@ -1,0 +1,3 @@
+gene,wt_aa,pos,mut_aa,label
+TP53,R,175,H,1
+TP53,P,99,H,0

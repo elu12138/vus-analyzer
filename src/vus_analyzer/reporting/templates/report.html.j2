@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VUS 结构证据报告 · {{ variant_label }}</title>
+  <style>
+    :root {
+      --bg: #eef3f6;
+      --surface: #ffffff;
+      --surface-2: #f7fafb;
+      --ink: #102331;
+      --muted: #5d6e7d;
+      --line: #d9e3e9;
+      --navy: #0c2d45;
+      --teal: #0e7490;
+      --teal-soft: #e5f6f8;
+      --blue: #2563eb;
+      --amber: #a45a09;
+      --amber-soft: #fff7e6;
+      --red: #b42318;
+      --red-soft: #fef2f2;
+      --green: #067647;
+      --green-soft: #ecfdf3;
+      --purple: #7e22ce;
+      --shadow: 0 10px 30px rgba(12, 45, 69, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 4% 0%, rgba(14, 116, 144, 0.12), transparent 30rem),
+        radial-gradient(circle at 96% 8%, rgba(37, 99, 235, 0.08), transparent 30rem),
+        var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #075985; text-underline-offset: 2px; }
+    code, .mono { font-family: "Cascadia Code", Consolas, "SFMono-Regular", monospace; }
+    .page { max-width: 1240px; margin: 0 auto; padding: 26px 22px 46px; }
+    .masthead {
+      background: linear-gradient(128deg, #0b2a42 0%, #10465a 60%, #0d6173 100%);
+      color: #f5fbff;
+      border-radius: 22px;
+      padding: 28px 30px 27px;
+      box-shadow: 0 22px 55px rgba(7, 41, 61, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .masthead::after {
+      content: "";
+      position: absolute;
+      width: 330px; height: 330px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 50%;
+      right: -90px; top: -160px;
+      box-shadow: 0 0 0 42px rgba(255,255,255,.028), 0 0 0 90px rgba(255,255,255,.018);
+    }
+    .mast-row { display: flex; gap: 24px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; position: relative; z-index: 1; }
+    .eyebrow { font-size: 12px; letter-spacing: .17em; text-transform: uppercase; color: #a9dbe5; font-weight: 700; }
+    .masthead h1 { margin: 6px 0 4px; font-size: clamp(27px, 4vw, 42px); font-weight: 740; letter-spacing: -.035em; }
+    .subtitle { color: #c7e3eb; margin: 0; font-size: 14px; }
+    .mast-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 430px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid rgba(255,255,255,.26); border-radius: 999px;
+      padding: 5px 11px; color: #e8f8fc; font-size: 12px; font-weight: 650;
+      background: rgba(255,255,255,.08); white-space: nowrap;
+    }
+    .pill.solid { background: #f3b84b; color: #3e2905; border-color: transparent; }
+    .pill.teal { background: #a8ebf1; color: #073847; border-color: transparent; }
+    .disclaimer {
+      margin: 18px 0 22px; padding: 14px 18px; border-radius: 14px;
+      border: 1px solid #f1cd8c; background: #fff9eb; color: #6f4308;
+      font-size: 13.5px;
+    }
+    .layout { display: grid; gap: 18px; }
+    .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .kpi {
+      position: relative; min-height: 137px; padding: 18px 18px 15px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 17px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--teal); opacity: .8; }
+    .kpi.warn::before { background: var(--amber); }
+    .kpi.bad::before { background: var(--red); }
+    .kpi.good::before { background: var(--green); }
+    .kpi-label { font-size: 11.5px; color: var(--muted); letter-spacing: .08em; font-weight: 700; text-transform: uppercase; }
+    .kpi-value { margin: 7px 0 3px; font-size: 27px; line-height: 1.15; font-weight: 760; letter-spacing: -.025em; }
+    .kpi-value small { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+    .kpi-sub { font-size: 12px; color: var(--muted); min-height: 18px; }
+    .two-col { grid-template-columns: minmax(0, 1.45fr) minmax(320px, .85fr); align-items: start; }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      box-shadow: var(--shadow); padding: 21px 22px;
+    }
+    .card.flush { padding-bottom: 18px; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; line-height: 1.3; }
+    h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: -.01em; }
+    .section-kicker { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .tiny { font-size: 12px; color: var(--muted); }
+    .small { font-size: 13px; }
+    .muted { color: var(--muted); }
+    .strong { font-weight: 700; }
+    .viewer-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .btn {
+      border: 1px solid #c9d8e1; border-radius: 9px; padding: 7px 11px;
+      color: #163246; background: #fff; font: inherit; font-size: 12px; font-weight: 650;
+      cursor: pointer; transition: .15s ease;
+    }
+    .btn:hover { background: #f1f7fa; border-color: #a8c0ce; }
+    .btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    #viewer-3d {
+      width: 100%; height: 500px; border: 1px solid var(--line); border-radius: 13px;
+      overflow: hidden; position: relative;
+      background: linear-gradient(180deg, #fbfdff 0%, #f3f8fb 100%);
+    }
+    #viewer-3d canvas { outline: none; }
+    .viewer-caption { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 12px; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 7px 13px; font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+    .stack { display: grid; gap: 14px; }
+    .notice { padding: 12px 13px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; }
+    .notice.warn { background: var(--amber-soft); border-color: #f0d6a2; color: #68430d; }
+    .notice.bad { background: var(--red-soft); border-color: #f2c6c2; color: #7d2119; }
+    .notice.ok { background: var(--green-soft); border-color: #b9e4cd; color: #075e3b; }
+    .notice.info { background: var(--teal-soft); border-color: #b9e2e9; color: #0b5264; }
+    .evidence-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .evidence-list li { position: relative; padding: 9px 12px 9px 28px; border-radius: 10px; background: var(--surface-2); font-size: 13px; border: 1px solid #e8eff3; }
+    .evidence-list li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); position: absolute; left: 12px; top: 16px; box-shadow: 0 0 0 3px rgba(14,116,144,.12); }
+    .evidence-list li.warn::before { background: var(--amber); box-shadow: 0 0 0 3px rgba(164,90,9,.12); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .chip { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 4px 8px; font-size: 11.5px; color: #375168; }
+    .score-box { margin-top: 15px; border-radius: 14px; border: 1px solid #c7dee7; background: linear-gradient(150deg, #f4fbfd, #f8fbff); padding: 15px; }
+    .score-big { font-size: 35px; line-height: 1; letter-spacing: -.04em; font-weight: 780; color: #0f5264; }
+    .score-big small { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+    .score-meta { display: flex; flex-wrap: wrap; gap: 6px 15px; font-size: 12px; color: var(--muted); margin-top: 7px; }
+    .contrib { display: grid; gap: 6px; margin-top: 12px; }
+    .contrib-row { display: grid; grid-template-columns: 148px 1fr 54px; align-items: center; gap: 9px; font-size: 12px; }
+    .contrib-name { color: #365267; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 8px; border-radius: 99px; background: #e1edf2; overflow: hidden; }
+    .bar { height: 100%; border-radius: 99px; background: #0e7490; }
+    .bar.neg { background: #6b7f92; }
+    .contrib-val { text-align: right; font-variant-numeric: tabular-nums; color: #294357; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; color: #516879; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; padding: 8px 9px; background: #f1f6f9; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    td { padding: 8px 9px; border-bottom: 1px solid #e7eef2; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .table-wrap { overflow-x: auto; margin-top: 6px; }
+    .kv { display: grid; grid-template-columns: 132px 1fr; gap: 0; font-size: 12.5px; }
+    .kv dt { color: var(--muted); padding: 6px 0; border-bottom: 1px solid #edf2f5; }
+    .kv dd { margin: 0; padding: 6px 0; border-bottom: 1px solid #edf2f5; overflow-wrap: anywhere; }
+    .kv dt:last-of-type, .kv dd:last-of-type { border-bottom: none; }
+    .stars { color: #ca7b00; letter-spacing: 1px; white-space: nowrap; }
+    .tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 9px; background: #e9f1f5; color: #2d5368; font-size: 11px; font-weight: 700; }
+    .tag.red { background: #fee4e2; color: #912018; }
+    .tag.green { background: #d1fadf; color: #085d3a; }
+    .tag.amber { background: #fef0c7; color: #7a4b05; }
+    .tag.teal { background: #ccf1f7; color: #0b5567; }
+    .divider { border: none; border-top: 1px solid var(--line); margin: 15px 0; }
+    .footnote { margin-top: 22px; color: var(--muted); font-size: 11.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .footer-mark { color: #294357; font-weight: 700; }
+    .no-print { }
+    .meth-list { margin: 8px 0 0; padding-left: 20px; font-size: 12.5px; color: #385366; }
+    .meth-list li { margin: 5px 0; }
+    details summary { cursor: pointer; color: #365267; font-weight: 650; font-size: 12.5px; padding: 4px 0; }
+    .hbond-lost { color: #912018; }
+    .hbond-gained { color: #075e3b; }
+    @media (max-width: 1050px) {
+      .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .three-col { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .page { padding: 14px 12px 30px; }
+      .masthead { padding: 22px 19px; border-radius: 17px; }
+      .kpis, .three-col { grid-template-columns: 1fr 1fr; }
+      .card { padding: 17px 15px; border-radius: 15px; }
+      #viewer-3d { height: 390px; }
+      .contrib-row { grid-template-columns: 118px 1fr 44px; }
+    }
+    @media (max-width: 480px) { .kpis, .three-col { grid-template-columns: 1fr; } }
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      .masthead, .kpi, .card { box-shadow: none; }
+      .viewer-toolbar, .no-print { display: none !important; }
+      #viewer-3d { height: 430px; }
+      .card, .kpi, .masthead { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="mast-row">
+        <div>
+          <div class="eyebrow">VUS Structural Evidence Workbench · Research Prototype</div>
+          <h1>{{ variant_label }}</h1>
+          <p class="subtitle">
+            {{ metadata.protein_name or "蛋白功能注释未获取" }} ·
+            UniProt {{ metadata.uniprot_id }} ·
+            {{ metadata.query.transcript_id or "UniProt canonical 编号" }}
+          </p>
+        </div>
+        <div class="mast-badges" aria-label="报告状态">
+          <span class="pill solid">仅供科研 · 非临床诊断</span>
+          {% if features.low_confidence_flag %}
+            <span class="pill">低置信度 · 结构证据降级</span>
+          {% elif not features.confidence_available %}
+            <span class="pill">pLDDT 不可用 · 不输出模型概率</span>
+          {% elif not features.geometry_relaxed %}
+            <span class="pill">快速几何 · 未弛豫</span>
+          {% else %}
+            <span class="pill teal">局部弛豫突变体 · 已完成熔断校验</span>
+          {% endif %}
+          {% if features.geometry_relaxed %}
+            <span class="pill">OBC2 局部最小化 · 非显式溶剂 MD</span>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <div class="disclaimer">
+      <strong>科研参考声明：</strong>本报告整合公开数据库注释、AlphaFold 模型与局部几何计算，仅用于基础科研机制探索和实验优先级排序。
+      <strong>它不构成临床诊断、治疗建议或 ACMG/AMP 分类结论</strong>；结构风险分数也不是经独立临床验证的致病概率。
+      所有预测均应回到原始证据、专家评审与实验验证。
+    </div>
+
+    {% set gate_ok = features.confidence_available and not features.low_confidence_flag %}
+    <section class="layout kpis" aria-label="核心特征">
+      <div class="kpi {{ 'warn' if not gate_ok else '' }}">
+        <div class="kpi-label">pLDDT 置信度</div>
+        <div class="kpi-value">{{ "%.1f"|format(features.plddt_target) if features.plddt_target is not none else "N/A" }}</div>
+        <div class="kpi-sub">
+          {% if features.plddt_local_mean is not none %}5 Å CA 邻域均值 {{ "%.1f"|format(features.plddt_local_mean) }}{% else %}结构没有 AlphaFold pLDDT{% endif %}
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">相对溶剂可及表面积</div>
+        <div class="kpi-value">{{ "%.2f"|format(features.rsa) if features.rsa is not none else "N/A" }}</div>
+        <div class="kpi-sub">{% if features.rsa_class == "buried" %}包埋核心区（RSA &lt; 0.2）{% elif features.rsa_class == "exposed" %}表面暴露区（RSA ≥ 0.2）{% else %}Shrake–Rupley RSA{% endif %}</div>
+      </div>
+      <div class="kpi {{ 'bad' if features.clash_count > 0 and gate_ok else '' }}">
+        <div class="kpi-label">突变体位阻冲突</div>
+        <div class="kpi-value">{{ features.clash_count }} <small>对</small></div>
+        <div class="kpi-sub">WT {{ features.wt_clash_count }} 对 · 最大重叠 {{ "%.2f"|format(features.max_clash_overlap) }} Å</div>
+      </div>
+      <div class="kpi {{ 'bad' if features.hbond_delta < 0 and gate_ok else '' }}">
+        <div class="kpi-label">目标残基氢键变化</div>
+        <div class="kpi-value">{{ "%+d"|format(features.hbond_delta) }} <small>条</small></div>
+        <div class="kpi-sub">WT {{ features.hbond_wt_count }} → Mut {{ features.hbond_mut_count }} · {% if features.hbond_geometry_valid %}供体-H-受体几何{% else %}极性接触代理{% endif %}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">ΔΔG / Tier 2 MD</div>
+        <div class="kpi-value">{% if features.ddg_kcal_mol is not none %}{{ "%+.2f"|format(features.ddg_kcal_mol) }} <small>kcal/mol</small>{% else %}<span style="font-size:22px;">N/A</span>{% endif %}</div>
+        <div class="kpi-sub">{% if dynamic_features %}动态复核已执行{% else %}未启用稳定性预测 / 短时 MD 未执行{% endif %}</div>
+      </div>
+    </section>
+
+    <section class="layout two-col" style="margin-top:18px;">
+      <article class="card flush">
+        <div class="section-head">
+          <div>
+            <h2>交互式三维结构视图</h2>
+            <p class="section-kicker">{% if features.geometry_relaxed %}局部弛豫突变体{% else %}未弛豫突变体模板{% endif %} · 显示位点及 5 Å 微环境；骨架按 WT 模型 pLDDT 着色</p>
+          </div>
+          <span class="tag teal">{{ mapped.source }}{% if mapped.structure_version %} v{{ mapped.structure_version }}{% endif %}</span>
+        </div>
+        <div class="viewer-toolbar" role="toolbar" aria-label="三维视图工具">
+          <button class="btn active" id="btn-focus" type="button">聚焦突变位点</button>
+          <button class="btn" id="btn-full" type="button">全景视图</button>
+          <button class="btn active" id="btn-env" type="button" aria-pressed="true">5 Å 微环境</button>
+          <button class="btn active" id="btn-clash" type="button" aria-pressed="true">位阻高亮 ({{ features.clash_count }})</button>
+          <button class="btn" id="btn-export" type="button">导出 PNG</button>
+        </div>
+        <div id="viewer-3d" aria-label="交互式三维分子结构"></div>
+        <div class="viewer-caption">
+          <span class="strong" style="color:#0b5567;">Chain {{ mapped.chain_id }} : {{ mapped.mapped_res_seq }}{{ mapped.mapped_insertion_code }}</span>
+          <span>输入位点 {{ metadata.query.wt_aa }}{{ metadata.query.pos }}{{ metadata.query.mut_aa }} → 结构 WT {{ mapped.wt_aa_in_structure }}（熔断校验通过）</span>
+          <span>比对一致度 {{ "%.1f"|format(mapped.alignment_identity * 100) }}% · 覆盖度 {{ "%.1f"|format(mapped.alignment_coverage * 100) }}%</span>
+        </div>
+        <div class="legend">
+          {% if features.confidence_available and mapped.plddt_available %}
+            <span class="legend-item"><i class="dot" style="background:#0053D6"></i>极高 (≥90)</span>
+            <span class="legend-item"><i class="dot" style="background:#65CBF3"></i>高 (70–90)</span>
+            <span class="legend-item"><i class="dot" style="background:#FFDB13"></i>低 (50–70)</span>
+            <span class="legend-item"><i class="dot" style="background:#FF7D45"></i>极低 (&lt;50)</span>
+          {% else %}
+            <span class="legend-item"><i class="dot" style="background:#64748b"></i>无 pLDDT（按单色显示）</span>
+          {% endif %}
+          <span class="legend-item"><i class="dot" style="background:#D946EF"></i>目标位点</span>
+          <span class="legend-item"><i class="dot" style="background:#EF4444"></i>位阻邻居 / 冲突连接</span>
+        </div>
+        <details style="margin-top:10px;">
+          <summary>查看 3D 视图说明与坐标来源</summary>
+          <p class="tiny" style="margin:7px 0 0;">
+            坐标来自 {{ mapped.structure_path.name }}。突变体坐标由模板补全{% if features.geometry_relaxed %}并经 8 Å 局部约束能量最小化（OpenMM / AMBER14 / OBC2 隐式溶剂）{% else %}，尚未做能量最小化{% endif %}。
+            红色虚线系 3Dmol 画出的位阻提示线（并非真实化学键）。该视图为静态快照，未展示时间演化。
+          </p>
+        </details>
+      </article>
+
+      <aside class="stack">
+        <article class="card">
+          <div class="section-head">
+            <div>
+              <h2>证据标签与置信度门控</h2>
+              <p class="section-kicker">先过门控，再解读结构破坏信号</p>
+            </div>
+            {% if gate_ok and features.geometry_relaxed %}<span class="tag green">可解读</span>{% else %}<span class="tag amber">需降级</span>{% endif %}
+          </div>
+          <ul class="evidence-list">
+            {% for tag in features.evidence_tags %}
+              <li class="{{ 'warn' if ('快速模式' in tag or '低置信度' in tag or '不可用' in tag) else '' }}">{{ tag }}</li>
+            {% else %}
+              <li>未产生额外标签。</li>
+            {% endfor %}
+          </ul>
+
+          <div class="score-box" id="score-box">
+            <div class="section-head" style="margin-bottom:5px;">
+              <h3>校准结构扰动分数</h3>
+              {% if score_result and score_result.gate_passed %}<span class="tag teal">门控通过</span>{% elif score_result %}<span class="tag amber">不输出概率</span>{% else %}<span class="tag">未校准</span>{% endif %}
+            </div>
+            {% if score_result %}
+              {% if score_result.gate_passed %}
+                <div class="score-big">{{ "%.3f"|format(score_result.structural_risk_score) }} <small>/ 1.0 · 研究用相对分数</small></div>
+                <div class="score-meta">
+                  <span>{{ score_result.risk_tier }}</span>
+                  <span>阈值 {{ "%.3f"|format(score_result.threshold) }}</span>
+                  <span>logit {{ "%+.3f"|format(score_result.logit) }}</span>
+                </div>
+                {% if score_items %}
+                  <div class="contrib" aria-label="各特征 log-odds 贡献">
+                    {% for item in score_items %}
+                      <div class="contrib-row">
+                        <span class="contrib-name" title="{{ item.name }}">{{ item.name }}</span>
+                        <div class="bar-track"><div class="bar {{ 'neg' if not item.positive else '' }}" style="width: {{ item.bar_pct }}%"></div></div>
+                        <span class="contrib-val">{{ "%+.2f"|format(item.value) }}</span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  <p class="tiny" style="margin:9px 0 0;">贡献为标准化特征 × 权重的 log-odds 项；正值推向结构扰动高风险侧，负值推向低风险侧。特征缺失时按训练集中位数填补。</p>
+                {% endif %}
+              {% else %}
+                <div class="notice warn" style="margin-bottom:0;">
+                  <strong>结构风险分数已按要求保留为空。</strong><br />
+                  {{ score_result.gate_reason }}
+                </div>
+              {% endif %}
+              {% for w in score_result.warnings %}<p class="tiny" style="margin:8px 0 0;">{{ w }}</p>{% endfor %}
+              {% if score_result.model_metadata.oof_roc_auc is defined and score_result.model_metadata.oof_roc_auc is not none %}
+                <p class="tiny" style="margin:6px 0 0;">校准来源：基因分组 CV OOF ROC-AUC={{ score_result.model_metadata.oof_roc_auc }}，Brier={{ score_result.model_metadata.oof_brier|default("N/A", true) }}。不是外部验证。</p>
+              {% endif %}
+            {% else %}
+              <p class="small" style="margin:7px 0 0; color:var(--muted);">未找到有效的已校准权重，未计算概率。可先运行基准特征提取与权重校准脚本；在此之前只使用上方原始特征与证据标签。</p>
+            {% endif %}
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="section-head">
+            <div><h2>ClinVar 与外部注释</h2><p class="section-kicker">缺失记录不等于良性；重分类需查原始提交</p></div>
+          </div>
+          <dl class="kv">
+            <dt>ClinVar 分类</dt>
+            <dd>{% if metadata.clinvar_significance %}<span class="strong">{{ metadata.clinvar_significance }}</span>{% if metadata.clinvar_conflicts %} <span class="tag red">存在冲突/需核查</span>{% endif %}{% else %}<span class="muted">未检索到与 canonical 精确匹配的记录</span>{% endif %}</dd>
+            <dt>复核状态</dt>
+            <dd>{% if metadata.clinvar_review_status %}{{ metadata.clinvar_review_status }}{% if metadata.clinvar_review_stars is not none %} <span class="stars" aria-label="{{ metadata.clinvar_review_stars }} 星">{{ "★" * metadata.clinvar_review_stars }}{{ "☆" * (4 - metadata.clinvar_review_stars) }}</span>{% endif %}{% else %}<span class="muted">无记录 / N/A</span>{% endif %}</dd>
+            <dt>最近评估</dt><dd>{{ metadata.clinvar_last_evaluated or "N/A" }}</dd>
+            <dt>关联条件</dt><dd>{{ metadata.clinvar_conditions|join("；") if metadata.clinvar_conditions else "未提供 / N/A" }}</dd>
+            <dt>gnomAD AF</dt>
+            <dd>{% if metadata.gnomad_af is not none %}{{ "%.2e"|format(metadata.gnomad_af) }}{% if metadata.gnomad_popmax_af is not none %}（popmax {{ "%.2e"|format(metadata.gnomad_popmax_af) }}）{% endif %}{% else %}未获取到频率{% endif %}</dd>
+            <dt>AlphaMissense</dt>
+            <dd>{% if metadata.alphamissense_score is not none %}{{ "%.3f"|format(metadata.alphamissense_score) }}（{{ metadata.alphamissense_class or "类别 N/A" }}，多转录本时取最大值）{% else %}N/A{% endif %}</dd>
+            <dt>REVEL</dt><dd>{% if metadata.revel_score is not none %}{{ "%.3f"|format(metadata.revel_score) }}{% else %}N/A{% endif %}</dd>
+            <dt>DNA 水平</dt><dd class="mono" style="font-size:11.5px;">{{ metadata.hgvs_c or "N/A" }}{% if metadata.genomic_hg38 %} · {{ metadata.genomic_hg38 }}{% endif %}{% if metadata.rsid %} · {{ metadata.rsid }}{% endif %}</dd>
+          </dl>
+          <p class="tiny" style="margin:10px 0 0;">外部算法（AlphaMissense / REVEL）仅作独立参照，不参与本平台的结构门控、权重评分或自动分类。</p>
+        </article>
+      </aside>
+    </section>
+
+    {% if features.hbond_lost or features.hbond_gained %}
+    <section class="layout three-col" style="margin-top:18px;">
+      <article class="card">
+        <div class="section-head"><div><h2>丢失的局部氢键</h2><p class="section-kicker">目标残基关联，供体–H–受体几何阈值</p></div></div>
+        {% if features.hbond_lost %}
+          <ul class="small" style="margin:0; padding-left:19px;">
+            {% for item in features.hbond_lost %}<li class="hbond-lost">{{ item }}</li>{% endfor %}
+          </ul>
+        {% else %}<p class="small muted">未检出目标残基关联的净丢失氢键。</p>{% endif %}
+      </article>
+      <article class="card">
+        <div class="section-head"><div><h2>新增的局部氢键</h2><p class="section-kicker">新增接触不等同于功能获得</p></div></div>
+        {% if features.hbond_gained %}
+          <ul class="small" style="margin:0; padding-left:19px;">
+            {% for item in features.hbond_gained %}<li class="hbond-gained">{{ item }}</li>{% endfor %}
+          </ul>
+        {% else %}<p class="small muted">未检出目标残基关联的新增氢键。</p>{% endif %}
+        <hr class="divider" />
+        <p class="tiny" style="margin:0;">方法：{{ features.hbond_method }}。{% if not features.hbond_geometry_valid %}未加氢时仅算重原子极性接触代理，不能称为真实氢键几何。{% else %}供体–受体距离 ≤ {{ features.parameters.hbond_distance_max_angstrom }} Å，供体–H–受体夹角 ≥ {{ features.parameters.hbond_angle_min_deg }}°。{% endif %}</p>
+      </article>
+      <article class="card">
+        <div class="section-head"><div><h2>盐桥与 PAE 界面线索</h2><p class="section-kicker">探索性证据，不能单独下结论</p></div></div>
+        <dl class="kv">
+          <dt>目标残基盐桥</dt><dd>WT {{ features.salt_bridge_wt_count if features.salt_bridge_wt_count is not none else "N/A" }} → Mut {{ features.salt_bridge_mut_count if features.salt_bridge_mut_count is not none else "N/A" }}（Δ {{ "%+d"|format(features.salt_bridge_delta) if features.salt_bridge_delta is not none else "N/A" }}）</dd>
+          <dt>PAE 远端接触</dt><dd>{% if features.pae_interface_contact_count is not none %}{{ features.pae_interface_contact_count }} 个 Cα 接触{% if features.pae_interface_mean is not none %} · 平均 PAE {{ "%.1f"|format(features.pae_interface_mean) }} · 最大 {{ "%.1f"|format(features.pae_interface_max) }}{% endif %}{% else %}N/A{% endif %}</dd>
+          <dt>解释</dt><dd>{% if features.pae_interface_flag %}存在序列远端接触；低平均 PAE 仅提示相对刚性，不等于变构界面或功能受损。{% elif features.pae_interface_flag is false %}未检出序列远端接触。{% else %}未计算（无匹配 PAE）。{% endif %}</dd>
+        </dl>
+      </article>
+    </section>
+    {% endif %}
+
+    {% if dynamic_features %}
+    <section class="card" style="margin-top:18px;">
+      <div class="section-head">
+        <div><h2>Tier 2 短时显式溶剂 MD（探索性动态复核）</h2><p class="section-kicker">{{ dynamic_features.method }} · {{ dynamic_features.simulation_ns if dynamic_features.simulation_ns is not none else "N/A" }} ns · {{ dynamic_features.replicates or 1 }} 次重复</p></div>
+        <span class="tag amber">单重复探索 · 非平衡采样</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>动态指标</th><th>WT 轨迹</th><th>突变体轨迹</th><th>读数边界</th></tr></thead>
+          <tbody>
+            <tr><td class="strong">局部 Cα RMSD 均值 (nm)</td><td>{{ "%.4f"|format(dynamic_features.local_rmsd_wt_nm) if dynamic_features.local_rmsd_wt_nm is not none else "N/A" }}</td><td>{{ "%.4f"|format(dynamic_features.local_rmsd_mut_nm) if dynamic_features.local_rmsd_mut_nm is not none else "N/A" }}</td><td>局部 5 Å Cα 叠合；越短轨迹越不能用来比较柔性。</td></tr>
+            <tr><td class="strong">目标准残基氢键均值 (条/帧)</td><td>{{ "%.2f"|format(dynamic_features.wt_mean_hbonds) if dynamic_features.wt_mean_hbonds is not none else "N/A" }}</td><td>{{ "%.2f"|format(dynamic_features.mut_mean_hbonds) if dynamic_features.mut_mean_hbonds is not none else "N/A" }}</td><td>几何阈值计数，不是动力学自由能。</td></tr>
+            <tr><td class="strong">出现过的氢键对平均帧占比</td><td>{% if dynamic_features.wt_hbond_occupancy is not none %}{{ "%.1f"|format(dynamic_features.wt_hbond_occupancy * 100) }}%{% else %}N/A{% endif %}</td><td>{% if dynamic_features.mut_hbond_occupancy is not none %}{{ "%.1f"|format(dynamic_features.mut_hbond_occupancy * 100) }}%{% else %}N/A{% endif %}</td><td>仅对轨迹中出现过的目标关联氢键对求平均。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="meth-list" style="margin-top:12px;">{% for note in dynamic_features.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    <section class="layout two-col" style="margin-top:18px;">
+      <article class="card">
+        <div class="section-head">
+          <div><h2>空间位阻冲突原子对</h2><p class="section-kicker">非键合重原子范德华重叠 ≥ {{ features.parameters.clash_tolerance_angstrom }} Å；已排除肽键邻接与二硫键</p></div>
+          <span class="tag {{ 'red' if features.clash_count > 0 else 'green' }}">{{ features.clash_count }} 对</span>
+        </div>
+        {% if features.clash_details %}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>突变残基原子</th><th>邻居残基 / 原子</th><th>距离 (Å)</th><th>重叠 (Å)</th></tr></thead>
+              <tbody>
+                {% for c in features.clash_details %}
+                  <tr>
+                    <td class="mono">{{ c.target_res_name }} {{ c.target_atom }}</td>
+                    <td class="mono">{{ c.neighbor_res_name }} {{ c.neighbor_res_seq }} · {{ c.neighbor_atom }}</td>
+                    <td>{{ "%.2f"|format(c.distance) }}</td>
+                    <td style="color:var(--red); font-weight:700;">{{ "%.2f"|format(c.overlap) }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if features.clash_count > features.clash_details|length %}<p class="tiny" style="margin:8px 0 0;">表格仅展示重叠最大的前 {{ features.clash_details|length }} 对；报告中的计数为全部 {{ features.clash_count }} 对。</p>{% endif %}
+        {% else %}
+          <div class="notice ok" style="margin-top:7px;">在当前模型与阈值下，目标残基没有与非键合重原子产生 ≥ {{ features.parameters.clash_tolerance_angstrom }} Å 的范德华重叠。</div>
+        {% endif %}
+        {% if not features.geometry_relaxed %}
+          <div class="notice warn" style="margin-top:12px;"><strong>几何未弛豫：</strong>突变侧链模板刚体坐标未经能量最小化，位阻数可能高估，不能用于校准概率判断。</div>
+        {% endif %}
+      </article>
+
+      <article class="card">
+        <div class="section-head">
+          <div><h2>UniProt 功能区域重叠</h2><p class="section-kicker">按 canonical 1-based 位点匹配</p></div>
+          <span class="tag">{{ overlapping_sites|length }} 条</span>
+        </div>
+        {% if overlapping_sites %}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>类型</th><th>区间</th><th>说明 / 配体</th></tr></thead>
+              <tbody>
+                {% for s in overlapping_sites %}
+                  <tr>
+                    <td class="strong">{{ s.type }}</td>
+                    <td class="mono">{{ s.start }}{% if s.end != s.start %}–{{ s.end }}{% endif %}</td>
+                    <td>{{ s.description or "—" }}{% if s.ligand %} · 配体 {{ s.ligand }}{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="tiny" style="margin:10px 0 0;">区域重叠是功能背景线索，不等于该位点必然参与对应功能，也不能单独证明致病性。</p>
+        {% else %}
+          <p class="small muted" style="margin:8px 0 0;">该位点未直接落在 UniProt 注释的活性/结合位点、二硫键或结构域等区域内。</p>
+        {% endif %}
+        <hr class="divider" />
+        <h3>局部结构环境</h3>
+        <dl class="kv">
+          <dt>RSA 判定</dt><dd>{{ features.rsa_class or "N/A" }} · {{ "%.3f"|format(features.rsa) if features.rsa is not none else "N/A" }}</dd>
+          <dt>WT / Mut 位阻</dt><dd>{{ features.wt_clash_count }} 对 → {{ features.clash_count }} 对（Δ {{ "%+d"|format(features.clash_delta) }}）</dd>
+          <dt>最大重叠</dt><dd>WT {{ "%.2f"|format(features.wt_max_clash_overlap) }} Å → Mut {{ "%.2f"|format(features.max_clash_overlap) }} Å</dd>
+          <dt>氢键变化</dt><dd>{{ "%+d"|format(features.hbond_delta) }} 条（{{ features.hbond_wt_count }} → {{ features.hbond_mut_count }}）</dd>
+        </dl>
+      </article>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <div class="section-head">
+        <div><h2>方法、数据血缘与可复现参数</h2><p class="section-kicker">每条结论都尽量可以回溯源数据、坐标与阈值</p></div>
+        <span class="tag teal">tool v{{ tool_version }}</span>
+      </div>
+      <div class="layout three-col">
+        <div>
+          <h3>结构与映射</h3>
+          <dl class="kv">
+            <dt>UniProt 条目</dt><dd>{{ metadata.uniprot_id }}{% if metadata.uniprot_entry_version %} · entry v{{ metadata.uniprot_entry_version }}{% endif %}</dd>
+            <dt>canonical 序列</dt><dd>{{ metadata.canonical_seq|length }} aa · {{ metadata.entry_name or "—" }}</dd>
+            <dt>结构来源</dt><dd>{{ mapped.source }}{% if mapped.structure_version %} v{{ mapped.structure_version }}{% endif %} · {{ mapped.structure_path.name }}</dd>
+            <dt>结构范围</dt><dd>UniProt {{ mapped.source_uniprot_pos }} → Chain {{ mapped.chain_id }}:{{ mapped.mapped_res_seq }}{{ mapped.mapped_insertion_code }}</dd>
+            <dt>WT 熔断</dt><dd>{{ mapped.wt_aa_in_canonical }} = {{ mapped.wt_aa_in_structure }} ✓</dd>
+            <dt>序列比对</dt><dd>一致度 {{ "%.1f"|format(mapped.alignment_identity * 100) }}% · 覆盖度 {{ "%.1f"|format(mapped.alignment_coverage * 100) }}%</dd>
+            <dt>映射方法</dt><dd class="mono" style="font-size:11px;">{{ mapped.mapping_method }}</dd>
+            {% if metadata.uniprot_annotation_date %}<dt>UniProt 注释更新</dt><dd>{{ metadata.uniprot_annotation_date }}</dd>{% endif %}
+          </dl>
+        </div>
+        <div>
+          <h3>突变体与几何</h3>
+          <dl class="kv">
+            <dt>突变体构建</dt><dd>输入 WT {{ metadata.query.wt_aa }}{{ metadata.query.pos }} → Mut {{ metadata.query.mut_aa }} · 实际结构残基 {{ features.observed_mutant_res_name or "N/A" }}</dd>
+            <dt>建模方法</dt><dd>{{ features.mutagenesis_method or "N/A" }}</dd>
+            <dt>局部几何质量</dt><dd>{{ features.geometry_quality }}{% if features.geometry_relaxed %} · 能量最小化已完成{% else %} · 未弛豫{% endif %}</dd>
+            {% if features.parameters.relaxation and features.parameters.relaxation.initial_energy_kj_mol is defined %}
+              <dt>势能变化</dt><dd>{{ "%.1f"|format(features.parameters.relaxation.initial_energy_kj_mol) }} → {{ "%.1f"|format(features.parameters.relaxation.final_energy_kj_mol) }} kJ/mol</dd>
+              <dt>移动原子</dt><dd>{{ features.parameters.relaxation.movable_heavy_atoms }} 个局部侧链重原子（半径 {{ features.parameters.relaxation.radius_angstrom }} Å）</dd>
+              <dt>受约束重原子最大位移</dt><dd>{{ "%.3f"|format(features.parameters.relaxation.max_fixed_heavy_displacement_angstrom) }} Å</dd>
+            {% endif %}
+            <dt>pLDDT 门控</dt><dd>{% if features.plddt_target is not none %}{{ "%.1f"|format(features.plddt_target) }} · 阈值 {{ features.parameters.plddt_low_threshold }} · {{ "通过" if gate_ok else "未通过 / 降级" }}{% else %}不可用{% endif %}</dd>
+            <dt>RSA 阈值</dt><dd>RSA &lt; {{ features.parameters.rsa_buried_cutoff }} 判为包埋</dd>
+            <dt>位阻阈值</dt><dd>重叠 ≥ {{ features.parameters.clash_tolerance_angstrom }} Å · 邻域 {{ features.parameters.clash_search_radius_angstrom }} Å</dd>
+            <dt>氢键阈值</dt><dd>D–A ≤ {{ features.parameters.hbond_distance_max_angstrom }} Å · 角 ≥ {{ features.parameters.hbond_angle_min_deg }}°</dd>
+            <dt>PAE 阈值</dt><dd>Cα 接触 ≤ {{ features.parameters.pae_contact_cutoff_angstrom }} Å · 序列间隔 ≥ {{ features.parameters.pae_min_sequence_separation }}</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>数据库与时间戳</h3>
+          <dl class="kv">
+            <dt>ClinVar 记录</dt><dd>{% if metadata.clinvar_accession %}{{ metadata.clinvar_accession }}{% if metadata.clinvar_variation_id %} · VCV {{ metadata.clinvar_variation_id }}{% endif %}{% else %}未定位到精确 canonical 匹配{% endif %}</dd>
+            <dt>ClinVar 最近评估</dt><dd>{{ metadata.clinvar_last_evaluated or "N/A" }}</dd>
+            <dt>文献线索</dt><dd>{% if metadata.clinvar_related_pmids %}PMID {{ metadata.clinvar_related_pmids|join(", ") }}{% else %}未获取{% endif %}</dd>
+            <dt>原始数据库链接</dt><dd>{% if metadata.uniprot_id %}<a href="{{ metadata.source_urls.uniprot }}" target="_blank" rel="noopener">UniProt</a>{% endif %}{% if metadata.clinvar_record_url and metadata.clinvar_variation_id %} · <a href="{{ metadata.clinvar_record_url }}" target="_blank" rel="noopener">ClinVar</a>{% endif %} · <a href="{{ metadata.source_urls.alphafold }}" target="_blank" rel="noopener">AlphaFold DB</a></dd>
+            <dt>数据库检索时间</dt><dd>{{ metadata.retrieved_at or "N/A" }}</dd>
+            <dt>报告生成时间</dt><dd>{{ generated_at }}</dd>
+            <dt>工具版本</dt><dd>vus-analyzer {{ tool_version }}</dd>
+            {% if provenance.duration_seconds is defined %}<dt>本次运行耗时</dt><dd>{{ "%.1f"|format(provenance.duration_seconds) }} s</dd>{% endif %}
+            {% if provenance.af_model is defined and provenance.af_model %}
+              <dt>AlphaFold 模型</dt><dd>{{ provenance.af_model.entry_id }} · {{ provenance.af_model.tool_used or "AlphaFold DB" }}</dd>
+            {% endif %}
+          </dl>
+        </div>
+      </div>
+
+      {% if features.warnings or metadata.retrieval_warnings %}
+        <hr class="divider" />
+        <div class="notice warn">
+          <strong>运行提示（这些空值/降级不是阴性证据）：</strong>
+          <ul style="margin:6px 0 0; padding-left:19px;">
+            {% for w in metadata.retrieval_warnings %}<li>{{ w }}</li>{% endfor %}
+            {% for w in features.warnings %}<li>{{ w }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <hr class="divider" />
+      <details>
+        <summary>方法学边界与解释注意</summary>
+        <ul class="meth-list">
+          <li><strong>不是 ACMG/AMP 自动分类器。</strong>结构破坏信号可能为研究优先级提供线索，但 PP3/BP4 等计算证据的使用需要经验证、经校准的工具与适用条件；本报告不自动给出致病性结论。</li>
+          <li><strong>pLDDT 门控。</strong>pLDDT &lt; 50 或缺失时不输出校准概率；无序区的位阻/氢键不得被当作确定的结构损伤。静态结构特征不能覆盖线性基序、翻译后修饰或相分离等机制。</li>
+          <li><strong>突变体模型。</strong>采用 PDBFixer 模板、加氢与可选 OpenMM/AMBER14 OBC2 隐式溶剂局部最小化。OBC2 最小化不是显式溶剂平衡，也不是 ΔΔG；未弛豫的模板坐标可能制造假性位阻。</li>
+          <li><strong>ΔΔG。</strong>未接入经许可/验证的 FoldX、ThermoMPNN 或其他稳定性预测器时显示 N/A；N/A 不代表 0，也不支持良性判断。</li>
+          <li><strong>氢键与位阻。</strong>位阻仅计目标残基与非键合重原子；已排除相邻残基肽键骨架、二硫键 SG–SG，并用 WT 基线作对照。氢键为供体-H-受体几何判定（目标残基关联），不等同 PLIP 的全相互作用指纹。</li>
+          <li><strong>PAE。</strong>仅描述与序列远端 Cα 接触的预测对齐误差；不能单独证明变构、结构域界面或功能后果。</li>
+          <li><strong>临床注释。</strong>ClinVar 汇总及星级来自公开接口。缺失的 ClinVar / gnomAD 记录不是阴性证据；转录本不同可能造成位置与命名差异，本平台只接受能通过 UniProt canonical 野生型校验的位点。</li>
+          <li><strong>未执行项。</strong>{% if dynamic_features %}Tier 2：{{ dynamic_features.method }}（{{ dynamic_features.simulation_ns or "N/A" }} ns，探索性）。{% else %}本报告未执行 Tier 2 显式溶剂分子动力学或稳定性预测；静态快照不能回答时间尺度上的松弛。{% endif %}</li>
+        </ul>
+      </details>
+    </section>
+
+    <footer class="footnote">
+      <span><span class="footer-mark">VUS Structural Evidence Workbench</span> · 仅供基础科研与实验设计参考 · 不用于临床诊断、治疗或生育决策</span>
+      <span>{{ variant_label }} · {{ metadata.uniprot_id }} · {{ generated_at }} · v{{ tool_version }}</span>
+    </footer>
+  </main>
+
+  <script id="structure-data" type="text/plain">{{ structure_text | safe }}</script>
+  <script id="viewer-config" type="application/json">{{ viewer_config_json | safe }}</script>
+  <script>{{ mol_js | safe }}</script>
+  <script>
+    (function () {
+      "use strict";
+      const cfg = JSON.parse(document.getElementById("viewer-config").textContent);
+      const structData = document.getElementById("structure-data").textContent;
+      const viewerEl = document.getElementById("viewer-3d");
+      if (typeof $3Dmol === "undefined") {
+        viewerEl.innerHTML = "<p style='padding:20px;color:#912018;'>未能加载内嵌的 3Dmol.js。请确认报告中的离线脚本完整。</p>";
+        return;
+      }
+      let viewer = null;
+      let showEnv = true;
+      let showClashes = true;
+
+      function plddtColor(atom) {
+        if (!cfg.plddtAvailable) return "#64748b";
+        const b = typeof atom.b === "number" ? atom.b : 0;
+        if (b >= 90) return "#0053D6";
+        if (b >= 70) return "#65CBF3";
+        if (b >= 50) return "#FFDB13";
+        return "#FF7D45";
+      }
+
+      function targetSelection() {
+        return { chain: cfg.chain, resi: cfg.resi };
+      }
+
+      function applyStyles() {
+        if (!viewer) return;
+        viewer.removeAllShapes();
+        viewer.removeAllLabels();
+        viewer.setStyle({}, { cartoon: { colorfunc: plddtColor, opacity: 0.92 } });
+        const targetSel = targetSelection();
+        if (showEnv) {
+          viewer.addStyle(
+            { chain: cfg.chain, byres: true, within: { distance: 5.0, sel: targetSel } },
+            { stick: { radius: 0.11, colorscheme: "Jmol", opacity: 0.8 } }
+          );
+        }
+        viewer.addStyle(targetSel, {
+          stick: { radius: 0.24, colorscheme: "magentaCarbon" },
+          sphere: { scale: 0.2, colorscheme: "magentaCarbon" }
+        });
+        viewer.addLabel(cfg.mutLabel, {
+          fontSize: 12, fontColor: "#ffffff", backgroundColor: "#102331",
+          backgroundOpacity: 0.88, borderRadius: 4, inFront: true
+        }, targetSel);
+        if (showClashes && cfg.clashDetails && cfg.clashDetails.length > 0) {
+          if (cfg.clashingResIds && cfg.clashingResIds.length > 0) {
+            viewer.addStyle(
+              { chain: cfg.chain, resi: cfg.clashingResIds },
+              { stick: { radius: 0.18, color: "#EF4444" } }
+            );
+          }
+          cfg.clashDetails.forEach(function (c) {
+            const p1 = { x: c.coord_target[0], y: c.coord_target[1], z: c.coord_target[2] };
+            const p2 = { x: c.coord_neighbor[0], y: c.coord_neighbor[1], z: c.coord_neighbor[2] };
+            const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2, z: (p1.z + p2.z) / 2 };
+            viewer.addCylinder({
+              start: p1, end: p2, radius: 0.06, dashed: true,
+              dashLength: 0.14, gapLength: 0.1, color: "#EF4444"
+            });
+            viewer.addSphere({
+              center: mid, radius: Math.min(0.65, Math.max(0.3, c.overlap * 0.55)),
+              color: "#EF4444", opacity: 0.36
+            });
+          });
+        }
+        viewer.render();
+      }
+
+      function setActive(id, active) {
+        const button = document.getElementById(id);
+        button.classList.toggle("active", active);
+        if (button.hasAttribute("aria-pressed")) button.setAttribute("aria-pressed", String(active));
+      }
+
+      function focusMutation() {
+        viewer.zoomTo(targetSelection(), 500);
+        setActive("btn-focus", true);
+        setActive("btn-full", false);
+      }
+
+      function zoomAll() {
+        viewer.zoomTo({}, 500);
+        setActive("btn-full", true);
+        setActive("btn-focus", false);
+      }
+
+      window.addEventListener("DOMContentLoaded", function () {
+        try {
+          viewer = $3Dmol.createViewer(viewerEl, { backgroundColor: "#ffffff" });
+          const model = viewer.addModel(structData, cfg.format);
+          if (!model) throw new Error("结构数据未能载入 3Dmol");
+          applyStyles();
+          focusMutation();
+        } catch (err) {
+          viewerEl.innerHTML = "<p style='padding:20px;color:#912018;'>三维视图初始化失败：" + String(err) + "</p>";
+          return;
+        }
+        document.getElementById("btn-focus").addEventListener("click", focusMutation);
+        document.getElementById("btn-full").addEventListener("click", zoomAll);
+        document.getElementById("btn-env").addEventListener("click", function () {
+          showEnv = !showEnv; setActive("btn-env", showEnv); applyStyles();
+        });
+        document.getElementById("btn-clash").addEventListener("click", function () {
+          showClashes = !showClashes; setActive("btn-clash", showClashes); applyStyles();
+        });
+        document.getElementById("btn-export").addEventListener("click", function () {
+          const link = document.createElement("a");
+          link.download = (cfg.variantLabel || "vus-structure").replace(/\s+/g, "_") + ".png";
+          link.href = viewer.pngURI();
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

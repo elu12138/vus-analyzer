@@ -1,0 +1,2 @@
+﻿row_number,gene,wt_aa,pos,mut_aa,error_type,error
+2,TP53,P,99,H,VariantResolutionError,野生型不一致：输入为 P99，而 UniProt canonical 序列第 99 位是 S。请核对转录本/isoform 编号，或改用 UniProt canonical 的蛋白编号。

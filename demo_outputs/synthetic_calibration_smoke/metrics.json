@@ -1,0 +1,148 @@
+{
+  "training_rows": 240,
+  "original_rows_in_input": 240,
+  "unique_genes": 40,
+  "cv_strategy": "StratifiedGroupKFold(n_splits=5, group=gene, shuffle=True, random_state=42)",
+  "n_splits": 5,
+  "random_seed": 42,
+  "oof_roc_auc": 0.8177,
+  "oof_pr_auc": 0.8864,
+  "oof_brier": 0.1675,
+  "gb_control_oof_roc_auc": 0.7386,
+  "gb_control_oof_pr_auc": 0.8223,
+  "recommended_risk_threshold": 0.6769,
+  "threshold_selection": "Youden J on OOF predictions; optimistic without external validation",
+  "plddt_gate_threshold": 50.0,
+  "feature_names": [
+    "plddt_target",
+    "plddt_local_mean",
+    "log_clash_count",
+    "max_clash_overlap",
+    "hbond_loss",
+    "ddg_gated",
+    "buriedness"
+  ],
+  "optional_features": {
+    "ddg_gated": {
+      "observed_fraction": 0.575,
+      "threshold": 0.5
+    },
+    "buriedness": {
+      "observed_fraction": 1.0,
+      "threshold": 0.5
+    }
+  },
+  "source_dataset": ".tmp\\synthetic_features.csv",
+  "source_dataset_sha256": "b86ca0401136c7c2a9910742c63303b098d5d462e157cb9655c265a9b4ea72e8",
+  "trained_at": "2026-12-26T18:12:21+00:00",
+  "research_use_only": true,
+  "notes": [
+    "The target is ClinVar pathogenic vs benign, not clinical diagnosis.",
+    "Same-gene samples never cross folds; this is a gene-grouped OOF estimate.",
+    "The score is not externally validated and is not a prevalence-calibrated clinical probability.",
+    "Rows from unrelaxed geometry are excluded unless --allow-unrelaxed is explicitly set."
+  ],
+  "rows_after_geometry_filter": 240,
+  "class_counts": {
+    "pathogenic": 150,
+    "benign": 90
+  },
+  "fold_metrics": [
+    {
+      "fold": 1,
+      "train_rows": 188,
+      "validation_rows": 52,
+      "train_genes": 31,
+      "validation_genes": 9,
+      "lr_roc_auc": 0.8581,
+      "gb_roc_auc": 0.7321
+    },
+    {
+      "fold": 2,
+      "train_rows": 195,
+      "validation_rows": 45,
+      "train_genes": 33,
+      "validation_genes": 7,
+      "lr_roc_auc": 0.7942,
+      "gb_roc_auc": 0.7634
+    },
+    {
+      "fold": 3,
+      "train_rows": 191,
+      "validation_rows": 49,
+      "train_genes": 30,
+      "validation_genes": 10,
+      "lr_roc_auc": 0.8842,
+      "gb_roc_auc": 0.7739
+    },
+    {
+      "fold": 4,
+      "train_rows": 194,
+      "validation_rows": 46,
+      "train_genes": 33,
+      "validation_genes": 7,
+      "lr_roc_auc": 0.7321,
+      "gb_roc_auc": 0.6587
+    },
+    {
+      "fold": 5,
+      "train_rows": 192,
+      "validation_rows": 48,
+      "train_genes": 33,
+      "validation_genes": 7,
+      "lr_roc_auc": 0.8019,
+      "gb_roc_auc": 0.787
+    }
+  ],
+  "strata": {
+    "plddt_ge_70": {
+      "n": 169,
+      "positive": 85,
+      "roc_auc": 0.7329,
+      "note": null
+    },
+    "plddt_50_to_70": {
+      "n": 59,
+      "positive": 53,
+      "roc_auc": 0.7264,
+      "note": null
+    },
+    "plddt_lt_50": {
+      "n": 12,
+      "positive": 12,
+      "roc_auc": null,
+      "note": "single class or too few samples; AUC not estimated"
+    }
+  },
+  "youden": {
+    "threshold": 0.6769,
+    "tpr": 0.7,
+    "fpr": 0.1667,
+    "sensitivity": 0.7,
+    "specificity": 0.8333,
+    "tp": 105,
+    "fp": 15,
+    "tn": 75,
+    "fn": 45
+  },
+  "univariate_in_sample_auc": {
+    "plddt_target": 0.2248,
+    "plddt_local_mean": 0.2237,
+    "log_clash_count": 0.6242,
+    "max_clash_overlap": 0.6222,
+    "hbond_loss": 0.5491,
+    "ddg_gated": 0.54,
+    "buriedness": 0.5043
+  },
+  "artifacts": {
+    "plot": ".tmp\\calibration_smoke\\calibration_benchmark.png",
+    "oof_predictions": ".tmp\\calibration_smoke\\calibration_oof_predictions.csv",
+    "weights_yaml": ".tmp\\synthetic_weights.yaml"
+  },
+  "warnings": [
+    "单特征 AUC 是全量样本内的描述性数值，不是分组泛化估计，不能直接与 OOF 多特征 AUC 比较。",
+    "阈值在 OOF 上选出，存在轻微乐观偏倚；真实部署前需独立外部验证和阈值复核。",
+    "数据集为致病/良性二分类，不含 VUS；本模型不是 VUS 临床分类器，不自动给出 ACMG/AMP 类别。",
+    "研究用相对分数，不应直接映射 PP3/BP4 或用作临床概率。"
+  ]
+}

@@ -1,0 +1,12 @@
+health 200 {'status': 'ok', 'version': '0.2.0', 'research_only': True, 'optional': {'openmm': True, 'mdtraj': True}, 'work_dir': 'demo_outputs\\web_run'}
+index 200 31733 has-title True
+submit 202 {'job_id': 'd3bc7427a4d9', 'status': 'queued'}
+stage running 初始化跨库检索
+stage running [1/6] 跨库检索与 canonical 校验：TP53 p.Arg175His
+stage running [2/6] 拉取 AlphaFold 模型（P04637）并执行序列比对/残基映射
+stage running [3/6] 构建真实突变体并做 8 Å 局部约束能量最小化（OpenMM/OBC2）
+stage done 分析完成，报告已生成
+final_status done elapsed 44.2
+{"variant_label": "TP53 p.Arg175His", "uniprot_id": "P04637", "clinvar_significance": "Pathogenic", "plddt_target": 96.62, "rsa": 0.0316, "clash_count": 1, "wt_clash_count": 0, "hbond_delta": 1, "geometry_relaxed": true, "report_url": "/report/d3bc7427a4d9", "summary_url": "/api/jobs/d3bc7427a4d9/summary"}
+fetch http://127.0.0.1:8765/report/d3bc7427a4d9 200 1186350 text/html; charset=utf-8
+fetch http://127.0.0.1:8765/api/jobs/d3bc7427a4d9/summary 200 23231 application/json

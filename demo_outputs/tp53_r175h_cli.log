@@ -1,0 +1,26 @@
+                      VUS 结构证据摘要 — TP53 p.Arg175His                      
+┌───────────────────────┬─────────────────────────────────────────────────────┐
+│ 指标                  │ 结果                                                │
+├───────────────────────┼─────────────────────────────────────────────────────┤
+│ UniProt / 映射        │ P04637 · AlphaFoldDB vAF-P04637-F1 · v6 · Chain     │
+│                       │ A:175                                               │
+│ WT 熔断校验           │ R175 = R ✓ · 一致度 100.0%                          │
+│ ClinVar 注释          │ Pathogenic ★★★☆ · reviewed by expert panel          │
+│ pLDDT / 门控          │ 96.6（5Å均值 96.1）· 通过                           │
+│ RSA                   │ 0.03 · buried                                       │
+│ 位阻冲突（Mut vs WT） │ 1 对 vs 0 对（Δ +1；最大重叠 0.40 Å）               │
+│ 局部氢键              │ WT 0 → Mut 1（Δ +1）· donor-H-acceptor_geometry     │
+│ 盐桥 / PAE            │ 盐桥 Δ +0 · PAE 远端接触 8                          │
+│ 突变建模              │ 局部弛豫 · HIS                                      │
+│ 校准结构扰动分数      │ 未加载权重 · 未输出概率                             │
+│ Tier 2 短时 MD        │ 未触发 · 当前模式 relax 不触发 Tier 2 显式溶剂 MD   │
+└───────────────────────┴─────────────────────────────────────────────────────┘
+提示：AlphaMissense/REVEL 
+字段若为多转录本数组，平台取最大值作外部参考；它不参与 pLDDT 门控、结构评分或 
+ACMG 自动判定。
+提示：未接入 ΔΔG 预测器：热力学稳定性为 N/A，不是 0，也不能据此判断良性。
+提示：未找到校准权重 
+configs\calibrated_weights.yaml；仅输出原始特征与规则标签，未计算结构风险概率。
+JSON 摘要：demo_outputs\tp53_r175h\reports\TP53_R175H_summary.json
+交互式 HTML 报告：demo_outputs\tp53_r175h\reports\TP53_R175H_report.html
+仅供科研参考；本工具不提供临床诊断、治疗建议或 ACMG/AMP 自动分类。

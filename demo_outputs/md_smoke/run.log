@@ -1,0 +1,22 @@
+WT_DONE {"tag": "wt", "topology_pdb": "vus-analyzer\\.tmp\\probe\\md_smoke_current\\wt_solvated.pdb", "dcd": "vus-analyzer\\.tmp\\probe\\md_smoke_current\\wt_prod.dcd", "log_csv": "vus-analyzer\\.tmp\\probe\\md_smoke_current\\wt_prod.csv", "steps": {"nvt": 50, "npt": 50, "production": 250}, "production_ns": 0.0005, "report_interval": 25, "elapsed_seconds": 50.521, "solvated_atoms": 226002}
+MUT_DONE {"tag": "mut", "topology_pdb": "vus-analyzer\\.tmp\\probe\\md_smoke_current\\mut_solvated.pdb", "dcd": "vus-analyzer\\.tmp\\probe\\md_smoke_current\\mut_prod.dcd", "log_csv": "vus-analyzer\\.tmp\\probe\\md_smoke_current\\mut_prod.csv", "steps": {"nvt": 50, "npt": 50, "production": 250}, "production_ns": 0.0005, "report_interval": 25, "elapsed_seconds": 48.07, "solvated_atoms": 225477}
+python.exe : <project path redacted>
+s-analyzer\.venv\Lib\site-packages\mdtraj\formats\pdb\pdbstructure.py:273: UserWarning: Need to guess residue number st
+ring    0 starting from residue34996, atom 201163.
+所在位置 行:1 字符: 240
++ ... ONUTF8='1'; & .\vus-analyzer\.venv\Scripts\python.exe .\vus-analyzer\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (<project path redacted>
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+<project>\.v
+env\Lib\site-packages\mdtraj\formats\pdb\pdbstructure.py:273: UserWarning: Need to guess residue number string    0 sta
+rting from residue34996, atom 201136.
+  warnings.warn(
+ANALYSIS_DONE {"wt_rmsd": 0.00423, "mut_rmsd": 0.00405, "wt_hb": 5.5, "mut_hb": 0.4}
+ELAPSED_SECONDS 633.3
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)
+dcdplugin) detected standard 32-bit DCD file of native endianness
+dcdplugin) CHARMM format DCD file (also NAMD 2.1 and later)

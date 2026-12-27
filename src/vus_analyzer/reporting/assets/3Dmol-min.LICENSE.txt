@@ -1,0 +1,1 @@
+3Dmol.js is distributed under the BSD 3-Clause License. Source: https://3Dmol.org/build/3Dmol-min.js
